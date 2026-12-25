@@ -30,6 +30,7 @@ On Batocera: START in the games menu, **Kodi Media Center**. In Kodi:
 
 1. Settings > System > Add-ons: **Unknown sources** on, and **Update official add-ons from** set to **Any repositories**. Without the second one
    the skin does not install: *The dependency on plugin.video.themoviedb.helper version 6.12.1 could not be satisfied.* Kodi's own repository has an older TMDb Helper.
+   Set **Updates** there to **Notify, but don't install updates**: otherwise an update can take the theme's patches away while nobody looks, and the health check says FAIL.
 2. Settings > File manager > Add source: `https://jurialmunkey.github.io/repository.jurialmunkey/`. That is the skin's author, not this project.
 3. Settings > Add-ons > Install from zip file: `repository.jurialmunkey` from there. Then Install from repository > **jurialmunkey Alpha Repository** >
    Look and feel > Skin > **Arctic Fuse 2**. TMDb Helper comes with it.
