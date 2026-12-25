@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="Generated_Spinner">
+        <control type="image">
+            <texture colordiffuse="fffaed8f">common/spinner.png</texture>
+            <animation effect="fadediffuse" start="fff3f1ea" end="fff3f1ea" pulse="true" time="1000">Conditional</animation>
+        </control>
+    </include>
+</includes>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="Spotlight_Info">
+        <include content="Info_Panel">
+            <param name="plotlabel">$VAR[Label_Plot_C301]</param>
+        </include>
+    </include>
+    <include name="Spotlight_Main">
+        <control type="grouplist" id="310">
+            <centertop>160</centertop>
+            <left>20</left>
+            <height>160</height>
+            <include content="DialogInfo_Button_PlayBrowse">
+                <param name="id">311</param>
+                <param name="width">280</param>
+            </include>
+        </control>
+    </include>
+</includes>

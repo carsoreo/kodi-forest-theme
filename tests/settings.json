@@ -1,0 +1,25 @@
+{
+ "about": "What the shared keys of forest.json mean. Every project of Forest has this file and passes it: file is the text of forest.json, want what counts then.",
+ "read": [
+  {"file": null, "want": {"clock": "auto", "temperature": "auto", "language": "auto"}},
+  {"file": "", "want": {"clock": "auto", "temperature": "auto", "language": "auto"}},
+  {"file": "{\"clock\": \"24\"", "want": {"clock": "auto", "temperature": "auto", "language": "auto"}},
+  {"file": "[\"24\"]", "want": {"clock": "auto", "temperature": "auto", "language": "auto"}},
+  {"file": "{\"accent\": \"blue\", \"clock\": \"24\", \"temperature\": \"C\", \"language\": \"de\"}", "want": {"clock": "24", "temperature": "C", "language": "de"}},
+  {"file": "{\"clock\": 12, \"temperature\": \"f\", \"language\": \" de \"}", "want": {"clock": "12", "temperature": "F", "language": "de"}},
+  {"file": "{\"clock\": \"13\", \"temperature\": \"K\", \"language\": \"\"}", "want": {"clock": "auto", "temperature": "auto", "language": "auto"}},
+  {"file": "{\"clock\": true, \"temperature\": null, \"language\": [\"de\"]}", "want": {"clock": "auto", "temperature": "auto", "language": "auto"}},
+  {"file": "{\"games\": {\"clock\": \"24\"}, \"kodi\": 3}", "want": {"clock": "auto", "temperature": "auto", "language": "auto"}},
+  {"file": null, "want": {"motion": "full", "text": "normal"}},
+  {"file": "{\"motion\": \"less\", \"text\": \"large\"}", "want": {"motion": "less", "text": "large"}},
+  {"file": "{\"motion\": \" Less \", \"text\": \"LARGE\"}", "want": {"motion": "less", "text": "large"}},
+  {"file": "{\"motion\": \"none\", \"text\": 1.2}", "want": {"motion": "full", "text": "normal"}},
+  {"file": "{\"motion\": true, \"text\": [\"large\"]}", "want": {"motion": "full", "text": "normal"}}
+ ],
+ "write": [
+  {"file": "{\"accent\": \"blue\", \"kodi\": {\"x\": 1}, \"what\": [1, 2]}", "set": ["clock", "24"], "want": {"accent": "blue", "kodi": {"x": 1}, "what": [1, 2], "clock": "24"}},
+  {"file": "{\"clock\": \"24\", \"accent\": \"blue\"}", "set": ["clock", "auto"], "want": {"accent": "blue"}},
+  {"file": null, "set": ["temperature", "C"], "want": {"temperature": "C"}},
+  {"file": "not json", "set": ["clock", "12"], "want": {"clock": "12"}}
+ ]
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="Widget_Fallback">
+        <content>
+            <item>
+                <property name="override_square">fallback/no-results-square.png</property>
+                <property name="override_poster">fallback/no-results-poster.png</property>
+                <property name="override_landscape">fallback/no-results-landscape.png</property>
+            </item>
+        </content>
+    </include>
+</includes>

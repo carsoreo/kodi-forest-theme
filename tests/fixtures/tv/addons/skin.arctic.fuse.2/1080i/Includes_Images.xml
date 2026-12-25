@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <variable name="Image_Poster">
+        <value>$INFO[ListItem.Art(poster)]</value>
+    </variable>
+
+    <variable name="Image_Foreground">
+        <value condition="$EXP[Exp_BackgroundArtwork_IsSimple]">$INFO[Window(Home).Property(Simple)]</value>
+        <value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+    </variable>
+</includes>

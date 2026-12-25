@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="Layout_MediaList">
+        <definition>
+            <control type="list" id="50">
+                <itemlayout height="80">
+                    <control type="group">
+                        <control type="group">
+                            <include content="Object_InfoCircle_Image">
+                                <param name="colordiffuse">white</param>
+                                <param name="icon">$VAR[Image_MediaList_Thumb]</param>
+                            </include>
+                            <control type="label">
+                                <label>$INFO[ListItem.Label]</label>
+                            </control>
+                        </control>
+                    </control>
+                </itemlayout>
+                <focusedlayout height="80">
+                    <control type="group">
+                        <control type="group">
+                            <include content="Object_InfoCircle_Image">
+                                <param name="colordiffuse">white</param>
+                                <param name="icon">$VAR[Image_MediaList_Thumb]</param>
+                            </include>
+                            <control type="label">
+                                <label>$INFO[ListItem.Label]</label>
+                            </control>
+                        </control>
+                    </control>
+                </focusedlayout>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Layout_MediaList_Detailed">
+        <definition>
+            <control type="group" />
+        </definition>
+    </include>
+</includes>

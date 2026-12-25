@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Arctic Fuse 2 colour theme matching the TV launcher's Forest bloom theme.
+     Base green 0F261F, coral FF616B, yellow FAED8F. Only overrides; everything else comes from defaults.xml.
+     Installed to skin.arctic.fuse.2/colors/ and re-copied on each Kodi start (skins updates replace that folder). -->
+<colors>
+    <!-- page background: the TV green at half saturation (design handbook: dark grounds take a slight tint; artwork carries the colour) -->
+    <color name="main_bg_100">ff151e1b</color>
+    <color name="main_bg_90">e7151e1b</color>
+    <color name="main_bg_70">b3151e1b</color>
+    <color name="main_bg_50">80151e1b</color>
+    <color name="main_bg_30">4d151e1b</color>
+    <color name="main_bg_12">1f151e1b</color>
+
+    <!-- the three quieter steps of the skin's text, each one step up (the skin: 30%, 50% and 70% of its light grey).
+         Measured on a TV, with WCAG 2 and APCA: the plot was Lc 56 where reading text wants 60 or more, and
+         row names, the clock, letters and hints were Lc 36 where 45 is the floor for words that are read.
+         _70 plots, facts lines        80%  Lc 68 on the page
+         _50 second lines, labels      70%  Lc 56
+         _30 row names, clock, hints   64%  Lc 49, the same grey as the palette's secondary text
+         tests/test_ui_theme.py holds the floors on every surface -->
+    <color name="main_fg_30">a2ededed</color>
+    <color name="main_fg_50">b3ededed</color>
+    <color name="main_fg_70">ccededed</color>
+    <color name="dialog_fg_30">a2ededed</color>
+    <color name="dialog_fg_50">b3ededed</color>
+    <color name="dialog_fg_70">ccededed</color>
+    <color name="panel_fg_30">a2ededed</color>
+    <color name="panel_fg_50">b3ededed</color>
+    <color name="panel_fg_70">ccededed</color>
+
+    <!-- neutral greys become green-greys -->
+    <color name="main_soft">4d46574f</color>
+    <color name="main_hard">b346574f</color>
+    <color name="main_back">ff2a3833</color>
+    <color name="main_logo">ffc9d6d0</color>
+
+    <!-- dialogs and side panels: one step lighter than the page so they still read as raised -->
+    <color name="dialog_nib">ffff616b</color>
+    <color name="dialog_overlay">b3071612</color>
+    <color name="dialog_bg_100">ff1c2723</color>
+    <color name="dialog_bg_90">e71c2723</color>
+    <color name="dialog_bg_70">b31c2723</color>
+    <color name="dialog_bg_50">801c2723</color>
+    <color name="dialog_bg_30">4d1c2723</color>
+    <color name="dialog_bg_12">1f1c2723</color>
+    <color name="panel_bg_70">b31c2723</color>
+    <color name="panel_bg_50">801c2723</color>
+    <color name="panel_bg_12">1f1c2723</color>
+
+    <!-- shadows keep their depth but lean green rather than neutral black -->
+    <color name="shadow_soft">1a03100c</color>
+    <color name="shadow_hard">8003100c</color>
+    <color name="shadow_full">c003100c</color>
+    <color name="shadow_back">8003100c</color>
+
+    <!-- rating stars in the theme's yellow -->
+    <color name="yellow_star">d7faed8f</color>
+</colors>

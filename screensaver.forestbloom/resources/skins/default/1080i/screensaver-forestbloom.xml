@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Forest night colours, as in Kodi: warm white F3F1EA, greys D2D5D3 / C0C3C1 / 9A9E9C, and the light green 5FD39A as the one accent, or that
+     shade of another accent (default.py) -->
+<window>
+    <!-- no defaultcontrol: nothing here can take focus (Kodi logged an error at every start when it named the slideshow),
+         and Kodi itself ends the screensaver on any key or button -->
+    <!-- not reversible: a key in the first moments must still end it at once, not play this backwards -->
+    <animation effect="fade" start="0" end="100" time="300" tween="sine" easing="out" reversible="false">WindowOpen</animation>
+    <controls>
+        <control type="image">
+            <width>1920</width>
+            <height>1080</height>
+            <texture>/userdata/system/kodi-theme/forest-bloom-flat.jpg</texture>
+        </control>
+        <!-- two pictures: the upper one fades in and out over the lower one. default.py gives the one that is hidden the next photo and
+             sets it off: it settles into its place while it fades in, in one of four ways, and then stands still. A slow zoom for as
+             long as it is seen looks better on paper, but Kodi draws pictures at whole pixels, and that ticks once a second -->
+        <control type="image" id="1">
+            <width>1920</width>
+            <height>1080</height>
+            <aspectratio>scale</aspectratio>
+            <animation effect="zoom" start="105" end="100" center="480,420" time="4000" tween="cubic" easing="out" reversible="false" condition="String.IsEqual(Window.Property(run_lower),1) + String.IsEqual(Window.Property(way_lower),1)">Conditional</animation>
+            <animation effect="zoom" start="100" end="104" center="1440,620" time="4000" tween="cubic" easing="out" reversible="false" condition="String.IsEqual(Window.Property(run_lower),1) + String.IsEqual(Window.Property(way_lower),2)">Conditional</animation>
+            <animation effect="zoom" start="105" end="100" center="1440,400" time="4000" tween="cubic" easing="out" reversible="false" condition="String.IsEqual(Window.Property(run_lower),1) + String.IsEqual(Window.Property(way_lower),3)">Conditional</animation>
+            <animation effect="zoom" start="100" end="104" center="480,660" time="4000" tween="cubic" easing="out" reversible="false" condition="String.IsEqual(Window.Property(run_lower),1) + String.IsEqual(Window.Property(way_lower),4)">Conditional</animation>
+        </control>
+        <control type="image" id="2">
+            <width>1920</width>
+            <height>1080</height>
+            <aspectratio>scale</aspectratio>
+            <visible>String.IsEqual(Window.Property(upper),1)</visible>
+            <animation effect="fade" time="3000" tween="sine" easing="inout">VisibleChange</animation>
+            <animation effect="zoom" start="105" end="100" center="480,420" time="4000" tween="cubic" easing="out" reversible="false" condition="String.IsEqual(Window.Property(run_upper),1) + String.IsEqual(Window.Property(way_upper),1)">Conditional</animation>
+            <animation effect="zoom" start="100" end="104" center="1440,620" time="4000" tween="cubic" easing="out" reversible="false" condition="String.IsEqual(Window.Property(run_upper),1) + String.IsEqual(Window.Property(way_upper),2)">Conditional</animation>
+            <animation effect="zoom" start="105" end="100" center="1440,400" time="4000" tween="cubic" easing="out" reversible="false" condition="String.IsEqual(Window.Property(run_upper),1) + String.IsEqual(Window.Property(way_upper),3)">Conditional</animation>
+            <animation effect="zoom" start="100" end="104" center="480,660" time="4000" tween="cubic" easing="out" reversible="false" condition="String.IsEqual(Window.Property(run_upper),1) + String.IsEqual(Window.Property(way_upper),4)">Conditional</animation>
+        </control>
+        <!-- at night the photos are darker, the text is not -->
+        <control type="image">
+            <width>1920</width>
+            <height>1080</height>
+            <texture colordiffuse="99000000">white.png</texture>
+            <visible>String.IsEqual(Window.Property(night),1)</visible>
+            <animation effect="fade" time="3000" tween="sine" easing="inout">VisibleChange</animation>
+        </control>
+        <!-- bottom shade so the text stays readable on bright photos: starts above the clock and is near-black where the text sits -->
+        <control type="image">
+            <top>470</top>
+            <width>1920</width>
+            <height>610</height>
+            <texture colordiffuse="F20B0D0C">/userdata/system/kodi-theme/shade.png</texture>
+        </control>
+        <control type="group" id="100">
+            <left>80</left>
+            <top>760</top>
+            <!-- fades out, moves while hidden, fades back in (default.py): no visible jump -->
+            <visible>String.IsEmpty(Window.Property(moving))</visible>
+            <animation effect="fade" time="1200">VisibleChange</animation>
+            <control type="label">
+                <width>1200</width>
+                <height>130</height>
+                <font>font_title_huge</font>
+                <shadowcolor>B0000000</shadowcolor>
+                <textcolor>FFF3F1EA</textcolor>
+                <label>$INFO[System.Time]</label>
+            </control>
+            <control type="label">
+                <top>128</top>
+                <width>1700</width>
+                <height>50</height>
+                <font>font_midi_bold</font>
+                <shadowcolor>B0000000</shadowcolor>
+                <textcolor>FFD2D5D3</textcolor>
+                <!-- no comma inside System.Date(): Kodi reads it as a parameter separator -->
+                <label>$INFO[System.Date(DDDD)], $INFO[System.Date(MMMM d)][COLOR FF9A9E9C]  ·  [/COLOR]$INFO[Weather.Temperature][COLOR FF9A9E9C]  ·  [/COLOR]$INFO[Weather.Conditions][COLOR FF9A9E9C]  ·  [/COLOR]$INFO[Weather.Location]$INFO[Window(Weather).Property(Daily.2.HighTemperature),[COLOR FF9A9E9C]  ·  [/COLOR][COLOR FFC0C3C1]Tomorrow ,[/COLOR]]$INFO[Window(Weather).Property(Daily.2.Outlook),[COLOR FFC0C3C1]$COMMA ,[/COLOR]]</label>
+                <visible>String.IsEmpty(Window.Property(weather)) + Weather.IsFetched + !String.IsEqual(Weather.Conditions,$LOCALIZE[503]) + String.IsEmpty(Window.Property(no_weather)) + String.IsEmpty(Window.Property(day_first))</visible>
+            </control>
+            <!-- the same with the day first -->
+            <control type="label">
+                <top>128</top>
+                <width>1700</width>
+                <height>50</height>
+                <font>font_midi_bold</font>
+                <shadowcolor>B0000000</shadowcolor>
+                <textcolor>FFD2D5D3</textcolor>
+                <label>$INFO[System.Date(DDDD)], $INFO[System.Date(d MMMM)][COLOR FF9A9E9C]  ·  [/COLOR]$INFO[Weather.Temperature][COLOR FF9A9E9C]  ·  [/COLOR]$INFO[Weather.Conditions][COLOR FF9A9E9C]  ·  [/COLOR]$INFO[Weather.Location]$INFO[Window(Weather).Property(Daily.2.HighTemperature),[COLOR FF9A9E9C]  ·  [/COLOR][COLOR FFC0C3C1]Tomorrow ,[/COLOR]]$INFO[Window(Weather).Property(Daily.2.Outlook),[COLOR FFC0C3C1]$COMMA ,[/COLOR]]</label>
+                <visible>String.IsEmpty(Window.Property(weather)) + Weather.IsFetched + !String.IsEqual(Weather.Conditions,$LOCALIZE[503]) + String.IsEmpty(Window.Property(no_weather)) + !String.IsEmpty(Window.Property(day_first))</visible>
+            </control>
+            <!-- the weather from the file; or none yet, then Kodi says "Busy" for each part of its own. DDDD in capitals: in small letters Kodi shortens it -->
+            <control type="label">
+                <top>128</top>
+                <width>1700</width>
+                <height>50</height>
+                <font>font_midi_bold</font>
+                <shadowcolor>B0000000</shadowcolor>
+                <textcolor>FFD2D5D3</textcolor>
+                <label>$INFO[System.Date(DDDD)], $INFO[System.Date(MMMM d)]$INFO[Window.Property(weather),[COLOR FF9A9E9C]  ·  [/COLOR],]$INFO[Window.Property(tomorrow),[COLOR FF9A9E9C]  ·  [/COLOR][COLOR FFC0C3C1],[/COLOR]]</label>
+                <visible>[!String.IsEmpty(Window.Property(no_weather)) | !String.IsEmpty(Window.Property(weather)) | !Weather.IsFetched | String.IsEqual(Weather.Conditions,$LOCALIZE[503])] + String.IsEmpty(Window.Property(day_first))</visible>
+            </control>
+            <control type="label">
+                <top>128</top>
+                <width>1700</width>
+                <height>50</height>
+                <font>font_midi_bold</font>
+                <shadowcolor>B0000000</shadowcolor>
+                <textcolor>FFD2D5D3</textcolor>
+                <label>$INFO[System.Date(DDDD)], $INFO[System.Date(d MMMM)]$INFO[Window.Property(weather),[COLOR FF9A9E9C]  ·  [/COLOR],]$INFO[Window.Property(tomorrow),[COLOR FF9A9E9C]  ·  [/COLOR][COLOR FFC0C3C1],[/COLOR]]</label>
+                <visible>[!String.IsEmpty(Window.Property(no_weather)) | !String.IsEmpty(Window.Property(weather)) | !Weather.IsFetched | String.IsEqual(Weather.Conditions,$LOCALIZE[503])] + !String.IsEmpty(Window.Property(day_first))</visible>
+            </control>
+            <control type="label">
+                <top>190</top>
+                <width>1700</width>
+                <height>44</height>
+                <font>font_main</font>
+                <shadowcolor>B0000000</shadowcolor>
+                <textcolor>FFF3F1EA</textcolor>
+                <label>$INFO[Window.Property(line)]</label>
+                <visible>!String.IsEmpty(Window.Property(line))</visible>
+            </control>
+            <!-- what the photo is: its title or its month, from the file name. In the clock's row, and in this group, so that it moves along -->
+            <control type="label">
+                <left>1060</left>
+                <top>72</top>
+                <width>700</width>
+                <height>44</height>
+                <align>right</align>
+                <font>font_main</font>
+                <shadowcolor>B0000000</shadowcolor>
+                <textcolor>FFD2D5D3</textcolor>
+                <label>$INFO[Window.Property(caption)]</label>
+                <visible>String.IsEqual(Window.Property(caption_on),1)</visible>
+                <animation effect="fade" time="1200">VisibleChange</animation>
+            </control>
+        </control>
+    </controls>
+</window>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <!-- test fixture: a trimmed stand-in for Arctic Fuse 2's Includes_Hubs.xml, holding only what deck-kodi-tabs-six.sh anchors on -->
+
+    <include name="Hub_Categories_Definition">
+        <include content="Categories_Selector" condition="Skin.String(Hubs.MenuStyle,Text)">
+            <param name="window_id">$PARAM[window_id]</param>
+        </include>
+        <include content="Categories_Selector_Icons" condition="!Skin.String(Hubs.MenuStyle,Text)">
+            <param name="window_id">$PARAM[window_id]</param>
+        </include>
+    </include>
+</includes>

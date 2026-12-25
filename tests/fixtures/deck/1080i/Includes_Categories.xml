@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <!-- test fixture: a trimmed stand-in for Arctic Fuse 2's Includes_Categories.xml, holding only what deck-kodi-tabs-six.sh anchors on -->
+
+    <include name="Categories_Selector_FakeList_Items">
+        <include content="$PARAM[include]">
+            <param name="visible">String.IsEmpty(Container($PARAM[id]).ListItemNoWrap(1).CurrentItem)</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">-3</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">String.IsEmpty(Container($PARAM[id]).ListItemNoWrap(2).CurrentItem)</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">-2</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">String.IsEmpty(Container($PARAM[id]).ListItemNoWrap(3).CurrentItem)</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">-1</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">true</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">0</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">true</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">1</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">true</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">2</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">true</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">3</param>
+        </include>
+    </include>
+
+    <include name="Categories_Selector_FakeList">
+        <param name="id">302</param>
+        <definition>
+            <control type="group">
+                <control type="group">
+                    <control type="group">
+                        <control type="grouplist">
+                            <include content="Categories_Selector_FakeList_Items">
+                                <param name="include">Categories_Selector_Fake_Button</param>
+                                <param name="id">$PARAM[id]</param>
+                            </include>
+                        </control>
+                        <control type="grouplist">
+                            <include content="Categories_Selector_FakeList_Items">
+                                <param name="include">Categories_Selector_Fake_Label</param>
+                                <param name="id">$PARAM[id]</param>
+                            </include>
+                        </control>
+                    </control>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Categories_Selector">
+        <param name="id">302</param>
+        <param name="scrolltime">400</param>
+        <definition>
+            <control type="fixedlist" id="$PARAM[id]">
+                <scrolltime tween="quadratic">0</scrolltime>
+                <movement>3</movement>
+                <width>800</width>
+            </control>
+            <include content="Categories_Selector_FakeList">
+                <param name="id">$PARAM[id]</param>
+            </include>
+        </definition>
+    </include>
+
+    <include name="Categories_Selector_Icons">
+        <definition/>
+    </include>
+</includes>

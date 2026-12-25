@@ -1,0 +1,289 @@
+[
+    {
+        "label": "Movies",
+        "icon": "image://special%3a%2f%2fhome%2faddons%2fplugin.video.themoviedb.helper%2f%2fresources%2ficons%2fthemoviedb%2fmovies.png/",
+        "path": "plugin://plugin.video.fenlight/?name=Popular&mode=build_movie_list&action=tmdb_movies_popular&random_support=true&iconImage=popular",
+        "target": "videos",
+        "submenu": [],
+        "widgets": [
+            {
+                "label": "My Watchlist",
+                "path": "plugin://plugin.video.fenlight/?mode=build_movie_list&name=My+Watchlist&action=trakt_watchlist",
+                "target": "videos",
+                "guid": "guid-114d684a",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Continue Watching",
+                "path": "plugin://plugin.video.fenlight/?mode=build_movie_list&name=Continue+Watching&action=in_progress_movies",
+                "target": "videos",
+                "guid": "guid-84865a82",
+                "widget_limit": "20",
+                "widget_style": "Landscape"
+            },
+            {
+                "label": "Recommended for You",
+                "path": "plugin://plugin.video.fenlight/?mode=build_movie_list&name=Recommended+For+You&action=trakt_recommendations",
+                "target": "videos",
+                "guid": "guid-e26c58ba",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Trending",
+                "path": "plugin://plugin.video.fenlight/?mode=build_movie_list&name=Trending&action=trakt_movies_trending",
+                "target": "videos",
+                "guid": "guid-3ef40ef0",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "New Releases",
+                "path": "plugin://plugin.video.fenlight/?mode=build_movie_list&name=New+Releases&action=tmdb_movies_latest_releases",
+                "target": "videos",
+                "guid": "guid-8690cc85",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Popular",
+                "path": "plugin://plugin.video.fenlight/?mode=build_movie_list&name=Popular&action=tmdb_movies_popular",
+                "target": "videos",
+                "guid": "guid-d7f834ae",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Top 10 Box Office",
+                "path": "plugin://plugin.video.fenlight/?mode=build_movie_list&name=Top+10+Box+Office&action=trakt_movies_top10_boxoffice",
+                "target": "videos",
+                "guid": "guid-d6522371",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "In Theaters",
+                "path": "plugin://plugin.video.fenlight/?mode=build_movie_list&name=In+Theatres&action=tmdb_movies_in_theaters",
+                "target": "videos",
+                "guid": "guid-839e5678",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Most Watched",
+                "path": "plugin://plugin.video.fenlight/?mode=build_movie_list&name=Most+Watched&action=trakt_movies_most_watched",
+                "target": "videos",
+                "guid": "guid-c76a6c66",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Blockbusters",
+                "path": "plugin://plugin.video.fenlight/?mode=build_movie_list&name=Blockbusters&action=tmdb_movies_blockbusters",
+                "target": "videos",
+                "guid": "guid-6cfa853e",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            }
+        ],
+        "guid": "guid-00000001",
+        "path_opendialog": "True",
+        "use_as_widget": "True",
+        "spotlight_label": "Trending",
+        "spotlight_path": "",
+        "spotlight_icon": "image://special%3a%2f%2fhome%2faddons%2fplugin.video.themoviedb.helper%2f%2fresources%2ficons%2ftrakt%2ftrend.png/",
+        "spotlight_target": "videos"
+    },
+    {
+        "label": "TV Shows",
+        "path": "plugin://plugin.video.fenlight/?name=Popular&mode=build_tvshow_list&action=tmdb_tv_popular&random_support=true&iconImage=popular",
+        "icon": "image://special%3a%2f%2fhome%2faddons%2fplugin.video.themoviedb.helper%2f%2fresources%2ficons%2fthemoviedb%2ftv.png/",
+        "target": "videos",
+        "guid": "guid-00000002",
+        "path_opendialog": "True",
+        "use_as_widget": "True",
+        "widgets": [
+            {
+                "label": "Up Next",
+                "path": "plugin://plugin.video.fenlight/?mode=build_next_episode&name=Up+Next",
+                "target": "videos",
+                "guid": "guid-e73a9e9e",
+                "widget_limit": "20",
+                "widget_style": "Landscape"
+            },
+            {
+                "label": "My Watchlist",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&name=My+Watchlist&action=trakt_watchlist",
+                "target": "videos",
+                "guid": "guid-457b8b19",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Recommended for You",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&name=Recommended+For+You&action=trakt_recommendations",
+                "target": "videos",
+                "guid": "guid-1169adf7",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Trending",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&name=Trending&action=trakt_tv_trending",
+                "target": "videos",
+                "guid": "guid-741350c0",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Popular",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&name=Popular&action=tmdb_tv_popular",
+                "target": "videos",
+                "guid": "guid-8662cbb1",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Airing Today",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&name=Airing+Today&action=tmdb_tv_airing_today",
+                "target": "videos",
+                "guid": "guid-9b5afec4",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Most Watched",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&name=Most+Watched&action=trakt_tv_most_watched",
+                "target": "videos",
+                "guid": "guid-a3a2d8a8",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Premieres",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&name=Premieres&action=tmdb_tv_premieres",
+                "target": "videos",
+                "guid": "guid-87830f7f",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            }
+        ],
+        "spotlight_label": "Trending",
+        "spotlight_path": "plugin://plugin.video.themoviedb.helper/?info=trakt_trending&tmdb_type=tv&widget=true&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]",
+        "spotlight_icon": "image://special%3a%2f%2fhome%2faddons%2fplugin.video.themoviedb.helper%2f%2fresources%2ficons%2ftrakt%2ftrend.png/",
+        "spotlight_target": "videos",
+        "path_opendialog_expanded": ""
+    },
+    {
+        "label": "Anime",
+        "path": "plugin://plugin.video.fenlight/?mode=navigator.main&action=AnimeList&name=Anime&iconImage=anime",
+        "icon": "special://home/addons/plugin.video.fenlight/resources/media/anime.png",
+        "target": "videos",
+        "guid": "guid-anime001",
+        "path_opendialog": "True",
+        "use_as_widget": "True",
+        "spotlight_label": "Trending",
+        "spotlight_path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&action=trakt_anime_trending&name=Anime+Trending",
+        "spotlight_icon": "",
+        "spotlight_target": "videos",
+        "path_opendialog_expanded": "",
+        "widgets": [
+            {
+                "label": "Trending",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&action=trakt_anime_trending&name=Anime+Trending",
+                "target": "videos",
+                "guid": "guid-anime003",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Popular",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&action=tmdb_anime_popular&name=Anime+Popular",
+                "target": "videos",
+                "guid": "guid-anime004",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Airing Now",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&action=tmdb_anime_on_the_air&name=Anime+On+the+Air",
+                "target": "videos",
+                "guid": "guid-anime005",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Premieres",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&action=tmdb_anime_premieres&name=Anime+Premieres",
+                "target": "videos",
+                "guid": "guid-anime006",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Most Watched",
+                "path": "plugin://plugin.video.fenlight/?mode=build_tvshow_list&action=trakt_anime_most_watched&name=Anime+Most+Watched",
+                "target": "videos",
+                "guid": "guid-anime007",
+                "widget_limit": "20",
+                "widget_style": "Poster"
+            },
+            {
+                "label": "Up Next",
+                "path": "plugin://plugin.video.fenlight/?mode=build_next_episode&is_anime_list=true&name=Up+Next",
+                "target": "videos",
+                "guid": "guid-anime002",
+                "widget_limit": "20",
+                "widget_style": "Landscape"
+            }
+        ]
+    },
+    {
+        "label": "Browse",
+        "path": "plugin://plugin.video.fenlight/",
+        "target": "videos",
+        "guid": "guid-browse001",
+        "path_opendialog": "",
+        "use_as_widget": "True",
+        "path_opendialog_expanded": "",
+        "widgets": [
+            {
+                "label": "Browse",
+                "target": "videos",
+                "guid": "guid-browse-menu",
+                "widget_limit": "30",
+                "widget_style": "Landscape",
+                "path": "plugin://script.skinvariables/?info=get_shortcuts_node&menu=fbbrowse2&skin=skin.arctic.fuse.2"
+            }
+        ]
+    },
+    {
+        "label": "Music",
+        "path": "musicdb://",
+        "target": "music",
+        "guid": "guid-music0001",
+        "icon": "special://skin/extras/icons/music.png",
+        "path_opendialog": "",
+        "path_opendialog_expanded": "",
+        "use_as_widget": "True",
+        "widgets": [
+            {
+                "label": "Recently Added",
+                "target": "music",
+                "guid": "guid-music-recent",
+                "widget_limit": "20",
+                "widget_style": "Square",
+                "path": "musicdb://recentlyaddedalbums/"
+            },
+            {
+                "label": "Artists",
+                "target": "music",
+                "guid": "guid-music-artists",
+                "widget_limit": "30",
+                "widget_style": "Square",
+                "path": "musicdb://artists/"
+            }
+        ]
+    }
+]

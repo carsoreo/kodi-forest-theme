@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog">
+    <!-- cut down: the places that kodi-film-page.sh and kodi-polish.sh look for -->
+    <include>DialogInfo_Onload</include>
+    <onload condition="Skin.HasSetting(Trailers.EnableAutoPlayback.Info) + !Player.HasMedia">ActivateWindow(1123)</onload>
+    <controls>
+        <control type="button" id="8000">
+            <ondown>5000</ondown>
+            <onfocus condition="!String.IsEqual(ListItem.Property(tmdb_type),person)">SetFocus(4001)</onfocus>
+        </control>
+        <control type="group">
+            <include>DialogInfo_Main_Group</include>
+            <control type="group">
+                <include>DialogInfo_Body_Group</include>
+                <control type="image" />
+            </control>
+        </control>
+        <control type="group">
+            <include content="Animation_Slide_In">
+                <param name="type">WindowOpen</param>
+                <param name="posy">160</param>
+                <param name="delay">400</param>
+            </include>
+            <include content="Animation_Slide_Out">
+                <param name="type">WindowClose</param>
+                <param name="posy">160</param>
+            </include>
+            <control type="grouplist" id="5000">
+                <include condition="!String.IsEqual(ListItem.Property(tmdb_type),person)">DialogInfo_VideoWidgets</include>
+            </control>
+        </control>
+        <include>DialogInfo_PlotBox</include>
+    </controls>
+</window>

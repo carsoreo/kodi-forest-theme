@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- No sound for closing a window: Back has already made one. Opening by Select likewise. -->
+<sounds>
+  <actions>
+    <action><name>up</name><file>move-up.wav</file></action>
+    <action><name>down</name><file>move-down.wav</file></action>
+    <action><name>left</name><file>side-left.wav</file></action>
+    <action><name>right</name><file>side-right.wav</file></action>
+    <action><name>pageup</name><file>move-up.wav</file></action>
+    <action><name>pagedown</name><file>move-down.wav</file></action>
+    <action><name>scrollup</name><file>move-up.wav</file></action>
+    <action><name>scrolldown</name><file>move-down.wav</file></action>
+    <action><name>select</name><file>select.wav</file></action>
+    <action><name>parentdir</name><file>back.wav</file></action>
+    <action><name>back</name><file>back.wav</file></action>
+    <action><name>previousmenu</name><file>back.wav</file></action>
+    <action><name>contextmenu</name><file>panel-open.wav</file></action>
+    <action><name>info</name><file>panel-open.wav</file></action>
+    <action><name>error</name><file>error.wav</file></action>
+  </actions>
+  <windows>
+    <window><name>notification</name><activate>notice.wav</activate></window>
+    <window><name>okdialog</name><activate>error.wav</activate></window>
+  </windows>
+</sounds>

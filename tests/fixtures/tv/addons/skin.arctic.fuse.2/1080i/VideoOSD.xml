@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+    <defaultcontrol always="true">6001</defaultcontrol>
+    <animation effect="fade" start="0" end="100" time="200" condition="Window.IsActive(DialogSeekBar.xml) | Window.IsVisible(1152)">WindowOpen</animation>
+    <animation effect="fade" start="0" end="100" time="300" condition="![Window.IsActive(DialogSeekBar.xml) | Window.IsVisible(1152)]">WindowOpen</animation>
+    <animation effect="fade" end="0" start="100" time="300">WindowClose</animation>
+    <onload>SetProperty(UID,$ESCINFO[Player.Title]$INFO[Player.Time(ss)],1146)</onload>
+    <onload>SetProperty(UID,$ESCINFO[Player.Title]$INFO[Player.Time(ss)],1147)</onload>
+    <onunload>CancelAlarm(osd_timeout,true)</onunload>
+    <controls>
+
+        <control type="group">
+            <include>OSD_HideControls</include>
+
+            <control type="group">
+                <visible>!Window.IsActive(DialogPlayerProcessInfo.xml)</visible>
+                <visible>!Window.IsVisible(DialogSlider.xml)</visible>
+
+                <control type="group">
+                    <!-- Left Side Buttons -->
+                    <left>view_pad</left>
+                    <right>view_pad</right>
+                    <control type="grouplist" id="6091">
+                        <centerbottom>80</centerbottom>
+                        <height>120</height>
+                        <left>-20</left>
+                        <orientation>horizontal</orientation>
+                        <itemgap>osd_itemgap</itemgap>
+                        <onleft>6008</onleft>
+                        <onright>6005</onright>
+                        <ondown>ActivateWindow($VAR[Action_OSD_Main_OnDown])</ondown>
+
+                        <!-- Button 1 -->
+                        <control type="button" id="6001">
+                            <include>Defs_OSD_Button</include>
+                            <onclick>PlayerControl(Play)</onclick>
+                            <onfocus condition="Player.Forwarding | Player.Rewinding">PlayerControl(Play)</onfocus>
+                            <onunfocus condition="Player.Forwarding | Player.Rewinding">PlayerControl(Play)</onunfocus>
+                            <onup>8200</onup>
+                        </control>
+                        <include content="OSD_Button_Icon_Overlay">
+                            <param name="icon">$VAR[Image_OSD_PlayPause]</param>
+                            <param name="id">6001</param>
+                            <param name="groupid">6101</param>
+                            <param name="itemgap">osd_itemgap</param>
+                        </include>
+
+                        <!-- Button 4 -->
+                        <control type="button" id="6004">
+                            <include>Defs_OSD_Button</include>
+                            <onclick>CancelAlarm(osd_timeout,true)</onclick>
+                            <onclick>PlayerControl(Stop)</onclick>
+                            <onup>8200</onup>
+                        </control>
+                        <include content="OSD_Button_Icon_Overlay">
+                            <param name="icon">special://skin/extras/icons/stop.png</param>
+                            <param name="id">6004</param>
+                            <param name="groupid">6104</param>
+                            <param name="itemgap">osd_itemgap</param>
+                        </include>
+                    </control>
+
+                    <!-- Right Side Buttons -->
+                    <control type="grouplist" id="6092">
+                        <centerbottom>80</centerbottom>
+                        <height>120</height>
+                        <right>-20</right>
+                        <orientation>horizontal</orientation>
+                        <itemgap>osd_itemgap</itemgap>
+                        <align>right</align>
+                        <onleft>6004</onleft>
+                        <onright>6001</onright>
+                        <ondown>ActivateWindow($VAR[Action_OSD_Main_OnDown])</ondown>
+
+                        <!-- Button 5 -->
+                        <control type="button" id="6005">
+                            <include>Defs_OSD_Button</include>
+                            <onup>ActivateWindow(1145)</onup>
+                            <onfocus>ActivateWindow(1145)</onfocus>
+                            <onclick>CancelAlarm(osd_timeout,true)</onclick>
+                            <onclick>$VAR[Action_OSD_WikiInfo]</onclick>
+                        </control>
+                        <include content="OSD_Button_Icon_Overlay">
+                            <param name="icon">special://skin/extras/icons/info2.png</param>
+                            <param name="id">6005</param>
+                            <param name="groupid">6105</param>
+                            <param name="itemgap">osd_itemgap</param>
+                        </include>
+                    </control>
+                </control>
+            </control>
+        </control>
+    </controls>
+</window>

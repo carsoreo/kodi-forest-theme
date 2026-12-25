@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fonts>
+    <fontset id="Default" unicode="false">
+        <include>Font_Default_Inter</include>
+    </fontset>
+    <fontset id="Outfit (Experimental)" unicode="false">
+        <include content="Font_Default">
+            <param name="font_bold">Outfit-Bold.ttf</param>
+            <param name="plot_linespacing_head">1.00</param>
+            <param name="plot_linespacing_main">1.045</param>
+        </include>
+    </fontset>
+</fonts>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- the B button's "Stop playback?" over a playing video (confirm_stop.py), in the Forest night look: a card low in the
+     middle like the next-episode card, the choices as pills in a row with the safe one focused.
+     The focus is in the theme's accent, which confirm_stop.py hands over. Its two pictures are its own, in media. -->
+<window>
+    <defaultcontrol always="true">10</defaultcontrol>
+    <!-- in: all of it fades, quick start, soft landing, and the card rises a little. out: a shorter fade. One control has one animation for each of
+         the two: Kodi plays the first and passes the others over, so the rise is on a group of its own -->
+    <animation effect="fade" start="0" end="100" time="200" tween="cubic" easing="out">WindowOpen</animation>
+    <animation effect="fade" start="100" end="0" time="150" tween="sine" easing="out">WindowClose</animation>
+    <controls>
+        <control type="image"><!-- a light scrim: the question in front, the film still there behind it -->
+            <width>1920</width>
+            <height>1080</height>
+            <texture colordiffuse="73000000">forest-white.png</texture>
+        </control>
+        <control type="group">
+        <animation effect="slide" start="0,24" end="0,0" time="200" tween="cubic" easing="out">WindowOpen</animation>
+        <!-- the card -->
+        <control type="image">
+            <left>650</left>
+            <bottom>120</bottom>
+            <width>620</width>
+            <height>264</height>
+            <animation effect="zoom" start="100" end="113,100" center="960,0" time="0" condition="Skin.HasSetting(Forest.Large)">Conditional</animation>
+            <texture border="30" colordiffuse="F2171918">forest-circle.png</texture>
+        </control>
+        <control type="group">
+            <left>0</left>
+            <bottom>120</bottom>
+            <width>1920</width>
+            <height>264</height>
+            <control type="label">
+                <top>36</top>
+                <width>1920</width>
+                <height>48</height>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>font_midi_bold</font>
+                <textcolor>FFF3F1EA</textcolor>
+                <label>Stop playback?</label>
+            </control>
+            <control type="label">
+                <top>88</top>
+                <width>1920</width>
+                <height>40</height>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>font12</font>
+                <textcolor>BFF3F1EA</textcolor>
+                <label>$INFO[Player.TimeRemaining(mins),, min left]</label>
+            </control>
+            <control type="grouplist" id="9000"><!-- the choices, centred, each as wide as its words; the safe one first -->
+                <top>156</top>
+                <width>1920</width>
+                <height>68</height>
+                <orientation>horizontal</orientation>
+                <align>center</align>
+                <itemgap>16</itemgap>
+                <control type="button" id="10">
+                    <width>auto</width>
+                    <height>68</height>
+                    <textoffsetx>36</textoffsetx>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>font_mini_bold</font>
+                    <textcolor>D9F3F1EA</textcolor>
+                    <focusedcolor>FFF3F1EA</focusedcolor>
+                    <texturefocus colordiffuse="$INFO[Window.Property(accent)]" border="30">forest-circle.png</texturefocus>
+                    <texturenofocus colordiffuse="FF2B2F2D" border="30">forest-circle.png</texturenofocus>
+                    <label>Continue Watching</label>
+                </control>
+                <control type="button" id="11">
+                    <width>auto</width>
+                    <height>68</height>
+                    <textoffsetx>36</textoffsetx>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>font_mini_bold</font>
+                    <textcolor>D9F3F1EA</textcolor>
+                    <focusedcolor>FFF3F1EA</focusedcolor>
+                    <texturefocus colordiffuse="$INFO[Window.Property(accent)]" border="30">forest-circle.png</texturefocus>
+                    <texturenofocus colordiffuse="FF2B2F2D" border="30">forest-circle.png</texturenofocus>
+                    <label>Stop</label>
+                </control>
+            </control>
+        </control>
+        </control>
+    </controls>
+</window>

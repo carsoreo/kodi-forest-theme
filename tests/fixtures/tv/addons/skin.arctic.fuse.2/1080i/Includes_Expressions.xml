@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <expression name="Exp_HomeMenu_HasFocus">[Control.HasFocus(300) | Control.HasFocus(306) | Control.HasFocus(307) | Control.HasFocus(308) | Control.HasFocus(309) | Control.HasFocus(331)]</expression>
+    <expression name="Exp_HubName_IsVisible">[Control.IsVisible(300) | $EXP[Exp_HomeMenu_HasFocus]]</expression>
+</includes>

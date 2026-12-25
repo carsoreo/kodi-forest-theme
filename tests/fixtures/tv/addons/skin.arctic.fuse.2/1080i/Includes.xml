@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include file="Includes_Font.xml" />
+    <include file="Includes_Settings.xml" />
+    <include file="Includes_Constants.xml" />
+</includes>

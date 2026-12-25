@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="screensaver.forestbloom" name="Forest Bloom Photo Frame" version="1.2.0" provider-name="local">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+    </requires>
+    <extension point="xbmc.ui.screensaver" library="default.py"/>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">Your photos with the time and the weather</summary>
+        <description lang="en_GB">Shows the photos of a folder you choose, with a clock and the weather. A caption tells the title or the month of a photo, and at night the photos are darker. The text moves a little every five minutes so nothing burns in. The settings are the theme's: python install.py tv --settings.</description>
+        <platform>all</platform>
+        <license>MIT</license>
+    </extension>
+</addon>

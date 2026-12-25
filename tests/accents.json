@@ -1,0 +1,10 @@
+{
+ "forest": {"area": "#187542", "ring": "#2FA866", "pressed": "#125A33", "logo": "#34B86C", "saver": "#5FD39A", "glow": "#78E6AA", "light": "#D6FFE8", "flash": "#DEFFEC"},
+ "teal": {"area": "#0E7274", "ring": "#29A4A6", "pressed": "#0D5859", "logo": "#26B4B6", "saver": "#67CECF", "glow": "#7CE1E2", "light": "#D9FDFD", "flash": "#E0FDFD"},
+ "blue": {"area": "#2C66B8", "ring": "#4894FF", "pressed": "#214E8D", "logo": "#64A3FF", "saver": "#96C0FF", "glow": "#B4D3FF", "light": "#F0F6FF", "flash": "#F2F8FF"},
+ "violet": {"area": "#7653B7", "ring": "#A87BFD", "pressed": "#5A408C", "logo": "#B38EFF", "saver": "#C8B3FF", "glow": "#D8C9FF", "light": "#F7F4FF", "flash": "#F9F6FF"},
+ "rose": {"area": "#A8436F", "ring": "#EB669F", "pressed": "#813355", "logo": "#FF71AE", "saver": "#FFA3C5", "glow": "#FFC0D6", "light": "#FFF3F7", "flash": "#FFF5F8"},
+ "red": {"area": "#B43F39", "ring": "#F96258", "pressed": "#8A302B", "logo": "#FF7A6F", "saver": "#FFA79E", "glow": "#FFC3BB", "light": "#FFF3F1", "flash": "#FFF6F4"},
+ "amber": {"area": "#8F5E10", "ring": "#C78725", "pressed": "#6C470B", "logo": "#DC9323", "saver": "#F1B260", "glow": "#FFC77F", "light": "#FFF4E6", "flash": "#FFF6EA"},
+ "slate": {"area": "#5C6B78", "ring": "#8397A8", "pressed": "#44505A", "logo": "#8EA5B8", "saver": "#ADC1D1", "glow": "#C0D4E4", "light": "#EFF7FD", "flash": "#F2F8FE"}
+}

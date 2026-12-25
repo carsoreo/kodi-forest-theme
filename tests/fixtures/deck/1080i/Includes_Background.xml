@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <!-- test fixture: a trimmed stand-in for Arctic Fuse 2's Includes_Background.xml (after the Forest bloom script), holding only what deck-kodi-tabs-six.sh anchors on -->
+
+    <include name="Background_Main">
+        <control type="image"><!-- forest-bloom-art-card v5 -->
+            <right>80</right>
+            <top>60</top>
+            <width>780</width>
+            <height>439</height>
+            <texture>$VAR[Image_Background]</texture>
+        </control>
+        <control type="image"><!-- forest-bloom-browse-card -->
+            <right>80</right>
+            <top>60</top>
+            <width>780</width>
+            <height>439</height>
+            <texture>$INFO[Container(301).ListItem.Icon]</texture>
+        </control>
+        <control type="label"><!-- forest-bloom-browse-title -->
+            <label>$INFO[Container(3601).ListItem.Label]</label>
+            <visible>Window.IsVisible(home) + String.IsEqual(Container(300).ListItem.Label,Browse) + Skin.HasSetting(ForestBloom)</visible>
+        </control>
+    </include>
+</includes>

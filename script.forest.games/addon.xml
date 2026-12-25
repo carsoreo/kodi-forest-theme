@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="script.forest.games" name="Forest Games" version="1.1.3" provider-name="local">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+    </requires>
+    <extension point="xbmc.python.script" library="default.py"/>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">The way from Kodi to Batocera's games menu</summary>
+        <description lang="en_GB">Run by the gamepad button on Home: closes Kodi and covers the black seconds until Batocera's games menu is there.</description>
+        <platform>all</platform>
+        <license>MIT</license>
+    </extension>
+</addon>

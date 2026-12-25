@@ -1,0 +1,22 @@
+{
+ "version": "2.1.63",
+ "files": {
+  "resources/lib/indexers/episodes.py": "272cda703df7d2f5821371ec3f39064ce136cc145739013677672795d44c3d95",
+  "resources/lib/windows/base_window.py": "8cbfb958d78a7fd3b6c673acd2833dcb85c27ca400a4767a36834629d8c3ce1d",
+  "resources/skins/Default/1080i/color.xml": "311f9fd991bbfd6a1db122fd150e6ccb884bc39ae49ca237d71e7bd69b7d50dc",
+  "resources/skins/Default/1080i/confirm.xml": "99714d82d72ac939f20ee73dc71fb16d8697236ed1a78b0188efad2d56f95aa3",
+  "resources/skins/Default/1080i/discover.xml": "e318917b7f12443cb294c3298a9880a9e9baca0c65aa9c21db6e078f79bda303",
+  "resources/skins/Default/1080i/extras.xml": "e4a864e6c11a9cd3000ac29da0fc544fec6382eb6b026896ccef94b761270a2a",
+  "resources/skins/Default/1080i/imageviewer.xml": "fb47edeea992321a3e249e741a595e26f3e3779cb007a51e3620fdecc7621160",
+  "resources/skins/Default/1080i/ok.xml": "ab3a7822dbe417ff1dfa4279e55f9e8de0de197fc32d2aaeb5b9b9792b08eff0",
+  "resources/skins/Default/1080i/people.xml": "016dd6f29adad373b4170c92df1f2953282890902a14ef5bdcea3cac7250c3b1",
+  "resources/skins/Default/1080i/playback_notifications.xml": "3d776ec387b5d026a8ee0522f52ee9f42b468d69f06d2359bbc5b4dce0612d13",
+  "resources/skins/Default/1080i/progress.xml": "9eae66664ab663ee30ce8438dbea64e33504732c3de1ffc5f929786174969f74",
+  "resources/skins/Default/1080i/select.xml": "42a7ed24281ff02f8726d672337786413278ac3091ed40bd81a377ad523064df",
+  "resources/skins/Default/1080i/settings_manager.xml": "f3e453187449e0149ce0c811171576d1f7f5d48deb537f9d45ce4597efa8e763",
+  "resources/skins/Default/1080i/settings_manager_folders.xml": "5fbbac9a070953245c721d804e5298bf41482a49596f18812e38faffb2ad1217",
+  "resources/skins/Default/1080i/textviewer.xml": "ec3280e8d07edf54c6d21003e0d279b8626579c5b66717c75349d60a6c6b5334",
+  "resources/skins/Default/1080i/textviewer_media.xml": "3b45ef64c70b006097a4028665a75821c0566632bf5dc13b35bc0791819b02bd",
+  "resources/skins/Default/1080i/thumbviewer.xml": "b21b8c499ab4c2ce0ae629b37bd04166f13b2738c1c13d1d99e98608288c2d38"
+ }
+}

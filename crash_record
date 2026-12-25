@@ -1,0 +1,29 @@
+#!/bin/sh
+# Batocera service: when Kodi crashes, keeps what it was doing (tools/kodi_crash.py, kept in /userdata/system/kodi-theme/,
+# says what and where). It names that file to the kernel at each start of the box, as the kernel forgets it. Nothing
+# keeps running. For any other program that crashes nothing is written, as before.
+# Undo: batocera-services stop crash_record (puts the kernel's setting back); batocera-services disable crash_record
+# Install: copy to /userdata/system/services/, then: batocera-services enable crash_record; batocera-services start crash_record
+
+RECORDER="/userdata/system/kodi-theme/kodi_crash.py"
+PATTERN="${CORE_PATTERN:-/proc/sys/kernel/core_pattern}"
+BEFORE="${CORE_BEFORE:-/var/run/forest-core-pattern}"      # the setting as it was; kodi_crash.py leaves it there
+
+case "$1" in
+    start)
+        echo -n "Starting crash_record: "
+        [ -f "$RECORDER" ] && python3 "$RECORDER" --on
+        echo "done"
+        ;;
+    stop)
+        echo -n "Stopping crash_record: "
+        # here and not in kodi_crash.py: it must also work when that file is gone. Another program's setting is left alone
+        case "$(cat "$PATTERN")" in
+            "|"*"/kodi_crash.py "*) old=$(cat "$BEFORE" 2>/dev/null); echo "${old:-core}" > "$PATTERN" ;;
+        esac
+        echo "done"
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}"
+        ;;
+esac

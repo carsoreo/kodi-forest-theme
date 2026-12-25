@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="OSD_Progress">
+        <control type="progress" id="499">
+            <width>100%</width>
+            <info>Player.Progress</info>
+            <texturebg colordiffuse="00ffffff" border="12,0,12,0">progress/progress-nib.png</texturebg>
+        </control>
+        <control type="progress">
+            <info>Player.Progress</info>
+            <texturebg colordiffuse="00ffffff" border="12,0,12,0">progress/progress-bg.png</texturebg>
+            <midtexture colordiffuse="$VAR[ColorGradient]" border="12,0,12,0" diffuse="progress/diffuse.png">progress/progress-bg.png</midtexture>
+        </control>
+        <control type="progress">
+            <info>PVR.EpgEventProgress</info>
+            <texturebg colordiffuse="00ffffff" border="12,0,12,0">progress/progress-bg.png</texturebg>
+            <midtexture colordiffuse="$VAR[ColorGradient]" border="12,0,12,0" diffuse="progress/diffuse.png">progress/progress-bg.png</midtexture>
+        </control>
+    </include>
+    <include name="OSD_CustomDialog_GroupList">
+        <definition>
+            <control type="grouplist">
+                <include content="OSD_CustomDialog_FakeButton" condition="![$PARAM[button_4]]">
+                    <param name="id">4</param>
+                </include>
+                <include content="OSD_CustomDialog_RealButton" condition="$PARAM[button_4]">
+                    <param name="id">4</param>
+                </include>
+            </control>
+            <control type="grouplist">
+                <onleft>6004</onleft>
+                <onright>6001</onright>
+                <include content="OSD_CustomDialog_FakeButton" condition="![$PARAM[button_5]]">
+                    <param name="id">5</param>
+                </include>
+                <include content="OSD_CustomDialog_RealButton" condition="$PARAM[button_5]">
+                    <param name="id">5</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+</includes>

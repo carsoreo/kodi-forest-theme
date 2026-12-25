@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="Info_Line_VideoQuality_Object">
+        <param name="width">auto</param>
+        <definition>
+            <control type="button">
+                <visible>$PARAM[visible]</visible>
+                <include>Dimension_Info_Line_Pillbox</include>
+                <width>$PARAM[width]</width>
+                <texturefocus colordiffuse="$PARAM[colordiffuse]" border="4">flags/blank.png</texturefocus>
+                <texturenofocus colordiffuse="$PARAM[colordiffuse]" border="4">flags/blank.png</texturenofocus>
+                <align>center</align>
+                <textoffsety>info_tag_offset_y</textoffsety>
+                <textoffsetx>10</textoffsetx>
+                <aligny>top</aligny>
+                <font>font_infotag_bold</font>
+                <textcolor>ff2a2a2a</textcolor>
+                <shadowcolor>20ffffff</shadowcolor>
+                <label>$PARAM[label]</label>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Info_Line_VideoQuality_Icon">
+        <param name="width">48</param>
+        <param name="icon">flags/sets-inverted.png</param>
+        <definition>
+            <control type="group">
+                <visible>$PARAM[visible]</visible>
+                <include>Dimension_Info_Line_Pillbox</include>
+                <width>$PARAM[width]</width>
+                <control type="image">
+                    <texture colordiffuse="$PARAM[colordiffuse]" border="4">flags/blank.png</texture>
+                </control>
+                <control type="group">
+                    <width>37</width>
+                    <height>24</height>
+                    <centertop>51%</centertop>
+                    <centerleft>50%</centerleft>
+                    <control type="image">
+                        <top>1</top>
+                        <bottom>-1</bottom>
+                        <left>1</left>
+                        <right>-1</right>
+                        <texture colordiffuse="20ffffff">$PARAM[icon]</texture>
+                    </control>
+                    <control type="image">
+                        <texture colordiffuse="ff1a1a1a">$PARAM[icon]</texture>
+                    </control>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Info_Line_VideoQuality_Resolution">
+    </include>
+    <include name="Info_Panel_Plot">
+        <definition>
+            <control type="textbox">
+                <height>$PARAM[plotheight]</height>
+                <label>$PARAM[plotlabel]</label>
+                <font>font_main_plot</font>
+                <visible>$PARAM[visible]</visible>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Info_Panel">
+        <param name="container" />
+        <param name="plotheight">160</param>
+        <param name="plotwidth">info_plot_w</param>
+        <definition>
+            <control type="group">
+                <include content="Info_Panel_Plot">
+                    <param name="plotheight">$PARAM[plotheight]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Info_Other">
+        <param name="plotheight">200</param>
+        <definition>
+            <control type="group" />
+        </definition>
+    </include>
+</includes>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="Font_Static">
+        <definition>
+            <font><name>font_main_iconic</name><filename>fa-solid-900.ttf</filename><size>30</size></font>
+        </definition>
+    </include>
+    <include name="Font_Default">
+        <param name="font_bold">RobotoCondensed-Bold.ttf</param>
+        <param name="size_heavy_main">30</param>
+        <param name="size_light_main">30</param>
+        <param name="size_heavy_main_x2">60</param>
+        <param name="plot_linespacing_head">1.146</param>
+        <param name="plot_linespacing_main">1.135</param>
+        <definition>
+            <include content="Font_Static">
+                <param name="font_bold">$PARAM[font_bold]</param>
+            </include>
+            <font><name>font_title_main</name><filename>$PARAM[font_bold]</filename><size>$PARAM[size_heavy_main_x2]</size><linespacing>$PARAM[plot_linespacing_head]</linespacing></font>
+            <font><name>font_main_plot</name><filename>$PARAM[font_bold]</filename><size>$PARAM[size_light_main]</size><linespacing>$PARAM[plot_linespacing_main]</linespacing></font>
+        </definition>
+    </include>
+    <include name="Font_Default_Inter">
+        <param name="font_bold">Inter-Bold.ttf</param>
+        <param name="plot_linespacing_main">1.16</param>
+        <definition>
+            <include content="Font_Default">
+                <param name="font_bold">$PARAM[font_bold]</param>
+                <param name="plot_linespacing_main">$PARAM[plot_linespacing_main]</param>
+                <param name="size_heavy_main">28</param>
+                <param name="size_light_main">28</param>
+                <param name="size_heavy_main_x2">56</param>
+            </include>
+        </definition>
+    </include>
+</includes>

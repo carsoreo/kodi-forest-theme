@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog" id="1163">
+    <controls>
+        <control type="group">
+            <width>80</width>
+            <visible>!Skin.HasSetting(SideMenu.DisableSearchAndOptions) + [Skin.HasSetting(HubsMenu.EnableSearchAndOptions) | Window.IsVisible(Home)]</visible>
+            <visible>![Window.IsVisible(Home) + String.IsEmpty(Skin.String(Hub.Home.ReplaceWindow)) + Skin.HasSetting(Hub.Home.DisableSubmenu)]</visible>
+        </control>
+        <control type="group">
+            <include content="Animation_SlideIn_Dialog" condition="![Window.IsVisible(Home) + Skin.HasSetting(Hub.Home.DisableSubmenu)]">
+                <param name="visible_delay">150</param>
+                <param name="windowopen_delay">150</param>
+            </include>
+            <include content="Animation_SlideIn_Dialog_Left" condition="[Window.IsVisible(Home) + Skin.HasSetting(Hub.Home.DisableSubmenu)]">
+                <param name="visible_delay">150</param>
+                <param name="windowopen_delay">150</param>
+            </include>
+            <control type="label">
+                <centerleft>100</centerleft>
+                <centertop>100</centertop>
+                <width>40</width>
+                <height>40</height>
+                <label>$INFO[Container(300).ListItem.Label]</label>
+            </control>
+        </control>
+    </controls>
+</window>

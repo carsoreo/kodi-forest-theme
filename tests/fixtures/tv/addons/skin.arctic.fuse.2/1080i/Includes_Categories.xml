@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="Categories_Selector_Fake_Button">
+        <control type="group">
+            <width max="300">auto</width>
+            <visible>Container($PARAM[id]).HasFocus</visible>
+            <include content="Categories_Selector_Fake_Item_Visible">
+                <param name="pos">$PARAM[pos]</param>
+            </include>
+        </control>
+        <control type="group">
+            <width max="300">auto</width>
+            <visible>Container($PARAM[id]).HasFocus</visible>
+            <include content="Categories_Selector_Fake_Item_Visible">
+                <param name="pos">$PARAM[pos]</param>
+            </include>
+        </control>
+    </include>
+
+    <include name="Categories_Selector_Fake_Label">
+        <control type="group">
+            <width max="260">auto</width>
+            <visible>Container($PARAM[id]).HasFocus</visible>
+            <include content="Categories_Selector_Fake_Item_Visible">
+                <param name="pos">$PARAM[pos]</param>
+            </include>
+        </control>
+        <control type="group">
+            <width max="260">auto</width>
+            <visible>Container($PARAM[id]).HasFocus</visible>
+            <include content="Categories_Selector_Fake_Item_Visible">
+                <param name="pos">$PARAM[pos]</param>
+            </include>
+        </control>
+    </include>
+
+    <include name="Categories_Selector_FakeList_Items">
+        <include content="$PARAM[include]">
+            <param name="visible">String.IsEmpty(Container($PARAM[id]).ListItemNoWrap(1).CurrentItem)</param>
+            <param name="color_nf">$PARAM[color_nf]</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">-3</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">String.IsEmpty(Container($PARAM[id]).ListItemNoWrap(2).CurrentItem)</param>
+            <param name="color_nf">$PARAM[color_nf]</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">-2</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">String.IsEmpty(Container($PARAM[id]).ListItemNoWrap(3).CurrentItem)</param>
+            <param name="color_nf">$PARAM[color_nf]</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">-1</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">true</param>
+            <param name="color_nf">$PARAM[color_nf]</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">0</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">true</param>
+            <param name="color_nf">$PARAM[color_nf]</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">1</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">true</param>
+            <param name="color_nf">$PARAM[color_nf]</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">2</param>
+        </include>
+        <include content="$PARAM[include]">
+            <param name="visible">true</param>
+            <param name="color_nf">$PARAM[color_nf]</param>
+            <param name="id">$PARAM[id]</param>
+            <param name="pos">3</param>
+        </include>
+    </include>
+
+    <include name="Categories_Selector_FakeList">
+        <param name="id">302</param>
+        <param name="color_nf">main_fg_30</param>
+        <definition>
+            <control type="group">
+                <nested />
+                <control type="group">
+                    <left>20</left>
+                    <control type="group">
+                        <top>view_line_top</top>
+                        <height>80</height>
+                        <animation effect="slide" start="0" end="-60" time="400" tween="quadratic" easing="out" condition="!Container($PARAM[id]).OnScrollNext" reversible="false">Conditional</animation>
+                        <control type="grouplist">
+                            <orientation>horizontal</orientation>
+                            <include content="Categories_Selector_FakeList_Items">
+                                <param name="include">Categories_Selector_Fake_Button</param>
+                                <param name="color_nf">$PARAM[color_nf]</param>
+                                <param name="id">$PARAM[id]</param>
+                            </include>
+                        </control>
+                        <control type="grouplist">
+                            <orientation>horizontal</orientation>
+                            <include content="Categories_Selector_FakeList_Items">
+                                <param name="include">Categories_Selector_Fake_Label</param>
+                                <param name="color_nf">$PARAM[color_nf]</param>
+                                <param name="id">$PARAM[id]</param>
+                            </include>
+                        </control>
+                    </control>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Categories_Selector">
+        <param name="id">302</param>
+        <param name="scrolltime">400</param>
+        <definition>
+            <include content="List_Core">
+                <param name="id">$PARAM[id]</param>
+                <focusposition>0</focusposition>
+                <movement>3</movement>
+                <width>800</width>
+            </include>
+
+            <include content="Categories_Selector_FakeList">
+                <param name="id">$PARAM[id]</param>
+                <nested />
+            </include>
+        </definition>
+    </include>
+
+    <include name="Categories_Selector_Icons">
+        <definition>
+            <control type="group" />
+        </definition>
+    </include>
+</includes>

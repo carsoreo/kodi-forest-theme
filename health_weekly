@@ -1,0 +1,37 @@
+#!/bin/sh
+# Batocera service: the theme's health check once a week, on the box itself.
+# Every hour it starts health_weekly.py (tools/health_weekly.py, kept in /userdata/system/kodi-theme/), which does
+# nothing until a week has passed since its last check, and nothing while a video plays. The check only reads.
+# All well: nothing is written and nothing is shown. Something wrong: the lines go to
+# /userdata/system/logs/kodi-notices/health.log and Kodi shows "Health check: 2 problems" once, the next time it starts.
+# Undo: batocera-services disable health_weekly; batocera-services stop health_weekly (or just reboot after disabling).
+# Install: copy to /userdata/system/services/, then: batocera-services enable health_weekly; batocera-services start health_weekly
+
+PIDFILE="/var/run/health_weekly.pid"
+CHECK="/userdata/system/kodi-theme/health_weekly.py"
+
+case "$1" in
+    start)
+        echo -n "Starting health_weekly: "
+        start-stop-daemon -S -b -m -p "$PIDFILE" -x /bin/sh -- "$0" loop
+        echo "done"
+        ;;
+    stop)
+        echo -n "Stopping health_weekly: "
+        start-stop-daemon -K -q -p "$PIDFILE" && rm -f "$PIDFILE"
+        echo "done"
+        ;;
+    loop)
+        sleep 600       # not while the box is still starting
+        while true; do
+            [ -f "$CHECK" ] && python3 "$CHECK" >/dev/null 2>&1
+            sleep 3600
+        done
+        ;;
+    once)
+        python3 "$CHECK" --now
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|once}"
+        ;;
+esac

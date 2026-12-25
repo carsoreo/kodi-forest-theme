@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+    <controls>
+        <include content="List_DialogSelect">
+            <param name="id">8000</param>
+            <param name="detailed">True</param>
+            <content>
+                <item>
+                    <label>$LOCALIZE[166]</label>
+                    <onclick>ActivateWindow(SkinSettings)</onclick>
+                </item>
+            </content>
+        </include>
+    </controls>
+</window>

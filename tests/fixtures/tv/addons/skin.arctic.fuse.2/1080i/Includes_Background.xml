@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="Background_Video">
+        <control type="group">
+            <control type="group">
+                <control type="videowindow">
+                    <right>0</right>
+                    <width>flixart_size_w</width>
+                </control>
+                <control type="image">
+                    <right>0</right>
+                    <width>flixart_size_w</width>
+                    <texture colordiffuse="black">diffuse/flixart/flixart_invert.png</texture>
+                </control>
+                <control type="image">
+                    <left>0</left>
+                    <right>flixart_size_w</right>
+                    <texture colordiffuse="black">common/white.png</texture>
+                </control>
+            </control>
+            <control type="image">
+                <top>flixart_size_h</top>
+                <texture colordiffuse="black">common/white.png</texture>
+            </control>
+        </control>
+    </include>
+    <include name="Background_Main_Overlay">
+        <control type="image">
+            <texture colordiffuse="$VAR[ColorBackground]">background/combined_flixart.png</texture>
+        </control>
+        <control type="image">
+            <texture colordiffuse="$VAR[ColorBackground]">background/combined_overlay.png</texture>
+            <visible>$EXP[Exp_BackgroundArtwork_IsOverlay]</visible>
+        </control>
+    </include>
+
+    <include name="Background_Main">
+        <param name="plain_background">false</param>
+        <definition>
+            <include condition="$PARAM[plain_background]">Background_Main_Plain</include>
+            <include>Background_Main_Overlay</include>
+        </definition>
+    </include>
+</includes>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="resource.uisounds.forest.reed" version="1.0.0" name="Forest Sounds: Reed" provider-name="carsoreo">
+  <requires>
+    <import addon="kodi.resource" version="1.0.0"/>
+  </requires>
+  <extension point="kodi.resource.uisounds"/>
+  <extension point="kodi.addon.metadata">
+    <summary lang="en_GB">Quiet interface sounds: Reed</summary>
+    <description lang="en_GB">Short, quiet sounds for moving, choosing and going back. Made for the Forest theme.</description>
+    <license>CC0-1.0</license>
+    <platform>all</platform>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+  </extension>
+</addon>

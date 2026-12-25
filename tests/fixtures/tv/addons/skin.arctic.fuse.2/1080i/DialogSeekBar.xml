@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+    <zorder>0</zorder>
+    <visible>!Window.IsActive(DialogSlider.xml)</visible>
+    <controls>
+        <control type="group">
+            <include>Animation_OSD_Seekbar_Slide</include>
+            <control type="label">
+                <label>$INFO[Player.Time]</label>
+            </control>
+        </control>
+    </controls>
+</window>

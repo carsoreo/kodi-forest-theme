@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Overrides Kodi's controller mapping in fullscreen video: B asks before stopping (default stops instantly).
+     Holding B still returns to the menus with the video playing. Installed to userdata/keymaps/joystick.xml. -->
+<keymap>
+  <FullscreenVideo>
+    <joystick profile="game.controller.default">
+      <b>RunScript(/userdata/system/kodi-theme/confirm_stop.py)</b>
+    </joystick>
+  </FullscreenVideo>
+</keymap>
