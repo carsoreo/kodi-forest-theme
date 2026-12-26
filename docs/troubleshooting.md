@@ -73,8 +73,8 @@ for the new version. Another TMDb Helper than 6.15 does not stop it: the repairs
 
 **Symptom:** now and then Kodi is gone after a second and the games menu is back.
 
-**Cause:** Kodi 21.3 with the Python 3.14 of Batocera 44 crashes when several add-ons start at the same moment. It happens without this theme too: once in 25 starts
-with Arctic Fuse 2, TMDb Helper and Fen Light alone, once in 12 with the theme. That is in a virtual machine.
+**Cause:** [a fault in Kodi 21](safeguards.md#two-scripts-at-once) with the Python 3.14 of Batocera 44: it can crash when one add-on's script ends while another's loads, and
+a start has many of them. It happens without this theme too: once in 25 starts with Arctic Fuse 2, TMDb Helper and Fen Light alone. That is in a virtual machine. Kodi 22 has it mended, and Flathub's Kodi 21.3.
 
 **Solution:** start Kodi again. The [crash recorder](safeguards.md#crash-recorder) keeps what it was doing.
 

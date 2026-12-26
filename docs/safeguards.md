@@ -12,6 +12,7 @@ What keeps the setup from breaking, and what to do when it breaks anyway.
 | Add-ons that start together block each other, and Kodi freezes | [Steady start](#steady-start): what they fight over is made before any of them runs | TV |
 | A start of Kodi freezes all the same | Close Kodi and open it again | TV |
 | Kodi crashes on the way back from an add-on's list to Home | [Back from a list](#back-from-a-list): the list lets go of its add-on's Python first | Both |
+| Kodi 21 on Python 3.13 or later crashes as one script ends while another loads | [Two scripts at once](#two-scripts-at-once): the skin starts one where it started two to five. The rest is Kodi's own | Both; a Kodi that has the fault mended does not need it |
 | Kodi crashes and nothing says why | [Crash recorder](#crash-recorder): keeps what was running and Kodi's log | TV |
 | A script is killed, or the power goes, while it writes a file Kodi reads | [Whole files](#whole-files): every write goes to a file beside it that is then moved into place | Both |
 | Two scripts patch the same file at the same moment | [One at a time](#one-at-a-time): a lock that every patch script takes | Both |
@@ -123,6 +124,46 @@ the kept Python before it finds that out. It costs one look at a file. Stepping 
 
 **Undo:** delete the two lines marked `forest-bloom-polish: let go` in the skin's `MyVideoNav.xml` and `MyMusicNav.xml`. The next
 start of Kodi puts them back as long as the script is there.
+
+## Two scripts at once
+
+**The fault** is in Kodi 21 (`CPythonInvoker`) and shows with Python 3.13 and later, so on Batocera 44, not on 42. When a script starts, and again when it ends, Kodi
+takes "the first thread" of its main Python (`PyInterpreterState_ThreadHead`) for its own. Since 3.13 Python puts a passing thread there for a moment, each time
+a script loads a compiled module, and frees it again. A script that starts or ends in that moment goes on with a thread that is gone: SIGSEGV at 0x1e43 in
+`libpython3.14.so`, from `PyThreadState_Swap` in `CPythonInvoker::onExecutionDone`. So it takes one script that starts or ends and another that is still loading. Two that
+start together do that; two that come one after the other do not.
+
+**Proof** (Batocera 44, Kodi 21.3, Python 3.14.5, in a virtual machine). A small library before Kodi wrote down each time what Kodi got. The two crashes it saw were both
+right after a passing thread. Four scripts at once crashed Kodi 10 times in 370; with the library giving Kodi its own thread instead, not once in 600.
+
+**The cure is Kodi's.** Kodi 22 has it (pull request 27320 at `xbmc/xbmc`). Version 21 gets no more updates from Kodi, but who builds it can add the change: Flathub's Kodi 21.3
+has it, Batocera 44's does not. No setting avoids the fault, and a library in front of Kodi is not a theme's to install. So here the skin only starts fewer scripts:
+
+| Where | The skin's own | Here |
+|---|---|---|
+| A list opens, Home comes back, and most other windows | A script that sets one property, the picture the blur falls back to, beside one or two others | The skin sets it. Only with a folder of background pictures (`Background.MultiImage`) the script stays, and the risk with it |
+| The info screen of an album, an artist or a song | Five in one instant, one for each name that has to stand in an address | One for all five |
+
+| How often a script got a passing thread, with the processor busy | Before | After |
+|---|---|---|
+| The films' list opened and left at once | in 18 of 200 rounds | in 0 of 600 |
+| The info screen of a song | in 57 of 60 | in 2 of 60 |
+
+Only a few of these crash, most go well by luck: none of the rounds in this table did, before or after. The list and Home stand as quickly as before (the list in 0.03 s,
+Home in 0.05 s, the middle of 28 times each).
+
+`kodi-polish.sh` does both, and only while the skin's lines and the script's own file say what they say now; else it leaves them and prints a line.
+
+**What is left:**
+
+- The start of Kodi: the skin and TMDb Helper start six scripts within a second and a half. A passing thread in 11 of 30 starts, as before (7 of 15). Making
+  one of them, the blurred picture, ten seconds later gave 7 of 30: too little to tell, and left out.
+- The page of a film or a show: TMDb Helper fills its rows with three scripts at a time. Making the rows wait for each other was tried and left out: some were filled three times, others never.
+- Rows of add-ons on Home that load at the same time.
+- The search page (up to three lists of add-ons at once), and choosing one of the skin's own colour schemes (two scripts).
+
+**Undo:** the changes are marked `forest-bloom-polish: one script` in the skin's `Includes_Actions.xml` and `one name` in `DialogMusicInfo.xml`; the names are read in
+`Includes_Paths.xml` and `Includes_DialogInfo.xml`. `--remove` puts all four back. The next start of Kodi changes them again as long as `kodi-polish.sh` is there.
 
 ## Crash recorder
 

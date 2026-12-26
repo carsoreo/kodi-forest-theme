@@ -2,7 +2,7 @@
 on a throw-away Kodi tree. The stand-in files below hold only the lines the patch looks for.
 (Fen Light's own text formats are not touched here.)"""
 import apart        # first: the settings of this machine stay out of it
-import os, re, shutil, subprocess, sys, tempfile, unittest
+import json, os, re, shutil, subprocess, sys, tempfile, unittest
 import xml.etree.ElementTree as E
 from pathlib import Path
 
@@ -356,6 +356,106 @@ class SkinLabels(Box):
         self.assertEqual(self.tree(self.SKIN), once)
         self.write(self.SKIN, {"1080i/MyVideoNav.xml": "<includes/>"})  # the skin changed: a message
         self.assertIn("Kodi can crash on the way back to Home", self.run_script("kodi-polish.sh"))
+
+    BLUR = ("RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-blurfallback.json,use_rules)", "1080i/Includes_Actions.xml",
+            "shortcuts/builtins/skinvariables-blurfallback.json")
+    BLUR_SAYS = {"infolabels": {"picture_path": "Container(99972).ListItem.PicturePath", "background_image": "Skin.String(Background.Image)"},
+                 "values": {"blur_image": [{"rules": ["{picture_path}!="], "value": "{picture_path}"}, {"rules": ["{background_image}!="], "value": "{background_image}"},
+                                           "special://skin/extras/backgrounds/blur/purple_blur.jpg"]},
+                 "actions": ["SetProperty(TMDbHelper.Blur.Fallback,{blur_image},Home)"]}
+
+    def test_one_script_as_a_list_or_home_opens(self):
+        """the other of the two set one property, which the skin can do: a script that ends while another loads can crash Kodi 21"""
+        run, actions, says = self.BLUR
+        skin = ('<includes>\r\n    <include name="_Action_Blur_Onload">\r\n        <definition>\r\n            <onload>SetProperty(TMDbHelper.Blur.SourceImage,$PARAM[sourceimage],Home)</onload>\r\n'
+                '            <onload>%s</onload>\r\n        </definition>\r\n    </include>\r\n    <include name="_Action_Blur_OnUnload">\r\n        <onunload>%s</onunload>\r\n    </include>\r\n</includes>\r\n' % (run, run))
+        read = lambda rel: (self.kodi / self.SKIN / rel).read_bytes().decode()
+        self.write(self.SKIN, {actions: skin, says: json.dumps(self.BLUR_SAYS)})
+        self.assertNotIn("script of the blur", self.run_script("kodi-polish.sh"))
+        one = E.fromstring(read(actions)).find("include"); does = [(e.get("condition"), e.text) for e in one.iter("onload")]
+        # exactly one of the three runs, whatever the settings say; the script only with a folder of pictures
+        def runs(**strings):
+            true = lambda c: all((not strings.get(re.search(r"Skin\.String\(Background\.(\w+)\)", part)[1])) != part.strip().startswith("!") for part in c.split(" + "))
+            return [text for c, text in does[1:] if true(c)]
+        self.assertEqual(does[0], (None, "SetProperty(TMDbHelper.Blur.SourceImage,$PARAM[sourceimage],Home)"))
+        self.assertEqual(runs(), ["SetProperty(TMDbHelper.Blur.Fallback,special://skin/extras/backgrounds/blur/purple_blur.jpg,Home)"])
+        self.assertEqual(runs(Image="a.jpg"), ["SetProperty(TMDbHelper.Blur.Fallback,$INFO[Skin.String(Background.Image)],Home)"])
+        self.assertEqual(runs(MultiImage="pictures/"), [run]); self.assertEqual(runs(MultiImage="pictures/", Image="a.jpg"), [run])
+        self.assertEqual(read(actions + ".pre-episodes"), skin)
+        self.assertEqual(read(actions).count(run), 2)                 # the one for a window that closes is in no window: left alone
+        once = self.tree(self.SKIN); self.run_script("kodi-polish.sh"); self.assertEqual(self.tree(self.SKIN), once)
+
+    def test_the_blur_keeps_its_script_when_the_skin_changed(self):
+        run, actions, says = self.BLUR; skin = "<includes><include name=\"_Action_Blur_Onload\"><onload>%s</onload></include></includes>\n" % run
+        other = json.loads(json.dumps(self.BLUR_SAYS)); other["values"]["blur_image"].insert(0, "{another}")
+        more = json.loads(json.dumps(self.BLUR_SAYS)); more["actions"].append("SetProperty(More,1,Home)")
+        for name, files in (("another rule", {actions: skin, says: json.dumps(other)}), ("another action", {actions: skin, says: json.dumps(more)}),
+                            ("cut short", {actions: skin, says: "{"}), ("no such file", {actions: skin}),
+                            ("the line is written otherwise", {actions: skin.replace(",use_rules", ",use_rules=True"), says: json.dumps(self.BLUR_SAYS)}),
+                            ("the line is there twice", {actions: skin.replace("</include>", "<onload>%s</onload></include>" % run), says: json.dumps(self.BLUR_SAYS)})):
+            with self.subTest(name):
+                (self.kodi / self.SKIN / says).unlink(missing_ok=True); self.write(self.SKIN, files)
+                self.assertIn("the script of the blur not found (skin changed), two scripts start at once", self.run_script("kodi-polish.sh"))
+                self.assertEqual((self.kodi / self.SKIN / actions).read_text(encoding="utf-8"), files[actions])
+
+    def test_the_music_screen_starts_one_script_not_five(self):
+        """one script takes all five names at once and puts them down as Artist, Artist.1 ...: whoever reads a name must read it where that script puts it"""
+        asks = 'RunPlugin("plugin://script.skinvariables/?info=get_encoded_string&amp;window_prop=Encoded.ListItem.%s&amp;&amp;$INFO[ListItem.%s]")'
+        names = "Artist", "AlbumArtist", "Album", "Title", "Label"; page, paths, rows = "1080i/DialogMusicInfo.xml", "1080i/Includes_Paths.xml", "1080i/Includes_DialogInfo.xml"
+        window = '<window type="dialog">\r\n%s    <controls/>\r\n</window>\r\n'
+        old = window % "".join("    <onload>%s</onload>\r\n" % (asks % (n, n)) for n in names)
+        reads = lambda which: "<includes>\n%s</includes>\n" % "".join('    <variable name="%s"><value>$INFO[Window.Property(Encoded.ListItem.%s)]</value></variable>\n' % (n, n) for n in which)
+        files = {page: old, paths: reads(names), rows: reads(("Artist", "Album"))}
+        read = lambda rel: (self.kodi / self.SKIN / rel).read_bytes().decode(); words = "the names of the music info screen"
+        self.write(self.SKIN, files); self.assertNotIn(words, self.run_script("kodi-polish.sh"))
+        lines = [e.text for e in E.fromstring(read(page)).iter("onload")]; self.assertEqual(len(lines), 1)
+        first, *asked = re.fullmatch(r'RunPlugin\("plugin://script\.skinvariables/\?info=get_encoded_string&window_prop=([\w.]+)&&(.*)"\)', lines[0]).group(1, 2)
+        put = {first + (".%d" % n if n else ""): name for n, name in enumerate(asked[0].split("&&"))}         # as script.skinvariables does it
+        for rel, which in (paths, names), (rows, ("Artist", "Album")):
+            for v in E.fromstring(read(rel)).iter("variable"):
+                if v.get("name") in which: self.assertEqual(put[re.fullmatch(r"\$INFO\[Window\.Property\((.*)\)\]", v[0].text)[1]], "$INFO[ListItem.%s]" % v.get("name"), rel)
+        self.assertEqual(read(page + ".pre-episodes"), old)
+        once = [read(r) for r in files]; self.run_script("kodi-polish.sh"); self.assertEqual([read(r) for r in files], once)
+        # the skin changed: all of it stays, as a name that nobody puts down leaves a row empty
+        line = "    <onload>%s</onload>\r\n" % (asks % ("Title", "Title"))
+        for name, change in (("one more", {page: old.replace(line, line + line.replace("Title", "Genre"))}), ("one less", {page: old.replace(line, "")}),
+                             ("another item", {page: old.replace("$INFO[ListItem.Title]", "$INFO[ListItem.Label]")}), ("read elsewhere too", {"1080i/Includes_Else.xml": reads(["Title"])})):
+            with self.subTest(name):
+                now = dict(files, **change); self.write(self.SKIN, now); self.assertIn(words + " not found (skin changed)", self.run_script("kodi-polish.sh"))
+                for rel in now: self.assertEqual(re.findall("<onload.*|Encoded[^)]*", read(rel)), re.findall("<onload.*|Encoded[^)]*", now[rel]), rel)
+
+    def test_the_spotlight_has_no_buttons_without_a_film(self):
+        """said on the buttons: what the way down from the tabs asks for (Control.IsVisible(311)) is a button's own state, and Kodi does not renew it inside a hidden group"""
+        page = "1080i/Includes_Spotlight.xml"; button = '            <include content="DialogInfo_Button_PlayBrowse">\n                <param name="id">%d</param>\n                %s\n            </include>\n'
+        old = ('<includes>\n    <include name="Spotlight_Main">\n        <control type="grouplist" id="310">\n            <onup>300</onup>\n'
+               + button % (311, "<onclick>$VAR[Action_Spotlight_PlayMedia]</onclick>") + button % (312, '<onclick condition="$EXP[Exp_Hubs_Spotlight_HasItems]">SetFocus(301)</onclick>')
+               + '        </control>\n    </include>\n</includes>\n')
+        read = lambda: (self.kodi / self.SKIN / page).read_text(encoding="utf-8")
+        self.write(self.SKIN, {page: old}); self.assertNotIn("the spotlight's buttons not found", self.run_script("kodi-polish.sh"))
+        group = E.fromstring(read()).find("include/control"); self.assertEqual(group.findall("visible"), [])
+        # also there: with the weather, and with a folder of the hub's own to show, which they open
+        there = "$EXP[Exp_Hubs_Spotlight_HasItems] | Weather.IsFetched | !String.IsEmpty(Skin.String(Hub.$PARAM[window_id].Spotlight.Fallback))"
+        self.assertEqual([(b.find("param").text, [v.text for v in b.findall("visible")]) for b in group.findall("include")], [("311", [there]), ("312", [there])])
+        once = read(); self.run_script("kodi-polish.sh"); self.assertEqual(read(), once)
+        for other in old.replace("PlayMedia]", "Play]"), old.replace("SetFocus(301)", "SetFocus(302)"), old.replace("SetFocus(301)", "SetFocus(302)").replace("<onup>300</onup>", "<onclick>$VAR[Action_Spotlight_PlayMedia]</onclick>"):
+            self.write(self.SKIN, {page: other}); self.assertIn("the spotlight's buttons not found (skin changed)", self.run_script("kodi-polish.sh")); self.assertNotIn("<visible>", read())
+
+    def test_no_weather_tile_without_a_weather_add_on(self):
+        """one of the two rows is built as the panel opens: "Settings" alone, or beside the weather as the skin has it"""
+        page = "1080i/Includes_ButtonMenu.xml"; read = lambda: (self.kodi / self.SKIN / page).read_text(encoding="utf-8")
+        asks = [("groupid", "2"), ("a_onup", "7010"), ("b_onup", "7010"), ("a_ondown", "SetFocus(6099,2,absolute)"), ("b_ondown", "SetFocus(6099,2,absolute)")]
+        asks += [("button_%s_%s" % (n, k), "$PARAM[button_0%d_%s]" % (i, k)) for n, i in (("one", 2), ("two", 3)) for k in ("include", "label", "icon", "onclick")]
+        old = ('<includes>\n    <include name="ButtonMenu_Layout_Three">\n        <include content="ButtonMenu_LayoutGroup_Sub">\n            <include content="ButtonMenu_LayoutGroup_Double">\n'
+               + "".join('                <param name="%s">%s</param>\n' % a for a in asks) + '            </include>\n        </include>\n    </include>\n</includes>\n')
+        self.write(self.SKIN, {page: old}); self.assertNotIn("the Options panel's weather not found", self.run_script("kodi-polish.sh"))
+        alone, two = E.fromstring(read()).findall("include/include/include"); none = "Skin.String(OptionsTiles.03.Include,Weather) + String.IsEmpty(Weather.Plugin)"
+        self.assertEqual((alone.get("content"), alone.get("condition"), two.get("content"), two.get("condition")), ("ButtonMenu_LayoutGroup_Single", none, "ButtonMenu_LayoutGroup_Double", "![%s]" % none))
+        self.assertEqual({p.get("name"): p.text for p in alone}, dict([("groupid", "2"), ("onup", "7010"), ("ondown", "SetFocus(6099,2,absolute)")]
+                                                                     + [("button_one_" + k, "$PARAM[button_02_%s]" % k) for k in ("include", "label", "icon", "onclick")]))
+        self.assertEqual([(p.get("name"), p.text) for p in two], asks)
+        once = read(); self.run_script("kodi-polish.sh"); self.assertEqual(read(), once)
+        self.write(self.SKIN, {page: old.replace("button_03_include", "button_04_include")}); self.assertIn("the Options panel's weather not found (skin changed)", self.run_script("kodi-polish.sh"))
+        self.assertNotIn("Weather", read())
 
     def test_movements_that_hitched(self):
         """found by recording the TV at 60 frames a second: rows popping in, stand-in tiles flashing, the title block

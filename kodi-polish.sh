@@ -117,7 +117,7 @@ NOW_W=400
 # how wide a plot may be: on the Steam Deck's narrower screen the picture beside it begins sooner
 PLOT_W=900
 python - "$A/skin.arctic.fuse.2" "${KODI_THEME:-/userdata/system/kodi-theme}" "$NOW_W" "$PLOT_W" <<'PY'
-import os, re, shutil, sys, xml.etree.ElementTree as E
+import json, os, re, shutil, sys, xml.etree.ElementTree as E
 skin, theme, now_w, plot_w = sys.argv[1:5]
 def save(path, text, newline=None):      # whole or not at all: a power cut or a kill must not leave Kodi half a file
     import os, shutil
@@ -202,6 +202,25 @@ FROM_MENUS = '<onunload condition="Player.HasVideo">SetProperty(forest.fromMenus
 # runs is Kodi's one way to say that: Kodi drops the kept Python, finds nothing to run and starts nothing. Costs one look at a
 # file. Kodi 22 mends it itself from RC 3 on (its pull request 30172); this line does no harm there
 LET_GO = '<onunload>RunScript(special://skin/addon.xml)</onunload><!-- forest-bloom-polish: let go -->'
+# Every list, and Home each time it comes back, starts a script of the skin for one word: the picture that the blur falls back to. In the
+# same instant another script of the skin starts, and on Python 3.13 and later Kodi 21 can crash when one script ends while another still
+# loads (docs/safeguards.md, "Two scripts at once"). The skin can say that word itself: the picture of its settings, or else the purple one.
+# Only a folder of background pictures needs the script, for the one that is on. Done only while the script's file says what is said here
+BLUR_FILE = "special://skin/shortcuts/builtins/skinvariables-blurfallback.json"
+BLUR_RUN = "RunScript(script.skinvariables,run_executebuiltin=%s,use_rules)</onload>" % BLUR_FILE
+ONE_SCRIPT = "<!-- forest-bloom-polish: one script -->"
+def one_script(t):
+    old = "<onload>" + BLUR_RUN
+    try:
+        says = json.load(open(BLUR_FILE.replace("special://skin", skin), encoding="utf-8")); last = says["values"]["blur_image"][-1]
+        same = says == {"infolabels": {"picture_path": "Container(99972).ListItem.PicturePath", "background_image": "Skin.String(Background.Image)"},
+                        "values": {"blur_image": [{"rules": ["{picture_path}!="], "value": "{picture_path}"}, {"rules": ["{background_image}!="], "value": "{background_image}"}, last]},
+                        "actions": ["SetProperty(TMDbHelper.Blur.Fallback,{blur_image},Home)"]} and re.fullmatch(r"special://[\w/.-]+", last)
+    except (OSError, ValueError, LookupError, TypeError): same = False
+    if not same or t.count(old) != 1: return t
+    say = '<onload condition="String.IsEmpty(Skin.String(Background.MultiImage)) + %sString.IsEmpty(Skin.String(Background.Image))">SetProperty(TMDbHelper.Blur.Fallback,%s,Home)</onload>'
+    return t.replace(old, ONE_SCRIPT + say % ("", last) + say % ("!", "$INFO[Skin.String(Background.Image)]")
+                     + '<onload condition="!String.IsEmpty(Skin.String(Background.MultiImage))">' + BLUR_RUN)
 # Kodi's first 15-20 s are busy and Home's rows built one after another, so a tab can stand empty for 24 s:
 # while a start-up flag of Fen Light's is up (only some builds set it) Home keeps showing the
 # start-up splash, and the first tab's rows fill underneath; it fades away when the flag drops
@@ -913,8 +932,35 @@ PILL = '<param name="width">208</param><param name="icon_left">-25</param><param
 PILL_ROW = re.compile(r'(<control type="group">\s*<left>)20(</left>\s*<height>80</height>\s*<control type="grouplist" id="9000">)')
 PILL_AT = re.compile(r'(<include content="DialogInfo_Button_Expansion">\s*<param name="backing">true</param>)')
 PILL_LABEL = re.compile(r'<left>120</left>(\s*)<right>40</right>')
+# That screen starts five scripts in one instant, one for each name that has to stand in an address (see ONE_SCRIPT). The same script takes all five names at
+# once: it puts the first where it was asked to, and the others beside it as .1 to .4. So the first line asks for all, the other four go, and who reads one of those four
+# reads it there. Either all of it or none: a name that nobody writes leaves a row empty
+NAMES = "Artist", "Album", "AlbumArtist", "Title", "Label"
+NAME_ASKS = 'RunPlugin("plugin://script.skinvariables/?info=get_encoded_string&amp;window_prop=Encoded.ListItem.%s%s")'
+NAME_LINES = re.compile(r"<onload>(RunPlugin\([^<]*info=get_encoded_string[^<]*)</onload>")
+NAME_READ = re.compile(r"(Window\.Property\(Encoded\.ListItem\.)(%s)\)" % "|".join(NAMES[1:]))
+def names_fit():
+    at = skin + "/1080i/"
+    try: dialog = open(at + "DialogMusicInfo.xml", encoding="utf-8").read()
+    except OSError: return False
+    if "forest-bloom-polish: one name" not in dialog and sorted(NAME_LINES.findall(dialog)) != sorted(NAME_ASKS % (n, "&amp;&amp;$INFO[ListItem.%s]" % n) for n in NAMES): return False
+    for name in os.listdir(at):          # read somewhere else too: another version of the skin
+        if name.endswith(".xml") and name not in ("Includes_Paths.xml", "Includes_DialogInfo.xml"):
+            try: other = open(at + name, encoding="utf-8").read()
+            except (OSError, ValueError): return False
+            if NAME_READ.search(other): return False
+    return True
+NAMES_FIT = names_fit()
+def one_name(t):
+    asks = "<onload>" + NAME_ASKS % (NAMES[0], "".join("&amp;&amp;$INFO[ListItem.%s]" % n for n in NAMES)) + "</onload><!-- forest-bloom-polish: one name -->"
+    for n in NAMES[1:]: t = re.sub(r"[ \t]*<onload>%s</onload>\r?\n?" % re.escape(NAME_ASKS % (n, "&amp;&amp;$INFO[ListItem.%s]" % n)), "", t)
+    return NAME_LINES.sub(lambda m: asks, t, count=1)
 def music_page(rel, t):
     name = rel.split("/")[-1]
+    if NAMES_FIT and name in ("Includes_Paths.xml", "Includes_DialogInfo.xml"): t = NAME_READ.sub(lambda m: "%sArtist.%d)" % (m.group(1), NAMES.index(m.group(2))), t)
+    if name == "DialogMusicInfo.xml":
+        if NAMES_FIT and "forest-bloom-polish: one name" not in t: t = one_name(t)
+        gone(t, "forest-bloom-polish: one name", "the names of the music info screen", "five scripts start at once with it")
     if name == "DialogMusicInfo.xml" and "forest-bloom-polish: music page" not in t:
         t = t.replace(MUSIC_AT, MUSIC_AT + MUSIC_ASKS)
         gone(t, "forest-bloom-polish: music page", "the music info screen's panel", "its buttons stand far under its name")
@@ -1027,6 +1073,28 @@ STREAM_LINE = re.compile(r'(<include name="OSD_Stream_Selector_Layout">(?:(?!<in
 def stream_line(m):
     said = '<visible>%sString.IsEmpty(ListItem.Label2)</visible>'
     return m.group(1) + m.group(2) + STREAM_FACTS + m.group(3) + said % "" + m.group(4) + m.group(2) + STREAM_FLAGS + m.group(3) + said % "!" + m.group(4)
+# The spotlight without a film: its two buttons then lead to a picture of the skin's and to the system information. They stay for a hub with pictures of one's own to
+# show instead and with a weather add-on, which they open. The way down from the tabs asks whether the first of them is there (Control.IsVisible(311)) and goes on to
+# the rows. Said on the buttons and not on the group around them: Kodi does not ask again what is in a hidden group. What is drawn for them shows only with one in focus
+SPOT_THERE = ("<visible>$EXP[Exp_Hubs_Spotlight_HasItems] | Weather.IsFetched | !String.IsEmpty(Skin.String(Hub.$PARAM[window_id].Spotlight.Fallback))</visible>"
+              "<!-- forest-bloom-polish: spotlight with a film -->")
+SPOT_AT = "<onclick>$VAR[Action_Spotlight_PlayMedia]</onclick>", '<onclick condition="$EXP[Exp_Hubs_Spotlight_HasItems]">SetFocus(301)</onclick>'
+def no_film(t):
+    if any(t.count(a) != 1 for a in SPOT_AT): return t
+    for a in SPOT_AT: t = t.replace(a, SPOT_THERE + a)
+    return t
+# The Options panel has the weather beside "Settings". Without a weather add-on that tile says "°F" or "°C" and nothing else: then "Settings" has the row to
+# itself, as the tile above it does. For the skin's own order of the tiles; whoever puts the weather elsewhere wants it there
+NO_WEATHER = "Skin.String(OptionsTiles.03.Include,Weather) + String.IsEmpty(Weather.Plugin)"
+def no_weather(t):
+    a = t.find('<include name="ButtonMenu_Layout_Three">'); b = t.find("\n    </include>", a); layout = t[a:b]
+    m = re.search(r'<include content="ButtonMenu_LayoutGroup_Double">(\s*)(<param name="groupid">2</param>.*?)\s*</include>', layout, re.S)
+    if not (0 <= a < b and m): return t
+    two = dict(re.findall(r'<param name="(\w+)">([^<]*)</param>', m.group(2))); names = {"groupid": "groupid", "onup": "a_onup", "ondown": "a_ondown", **{"button_one_" + n: "button_one_" + n for n in ("include", "label", "icon", "onclick")}}
+    if two.get("button_two_include") != "$PARAM[button_03_include]" or any(n not in two for n in names.values()): return t
+    one = "".join('<param name="%s">%s</param>' % (n, two[old]) for n, old in names.items())
+    return (t[:a + m.start()] + '<include content="ButtonMenu_LayoutGroup_Single" condition="%s"><!-- forest-bloom-polish: no weather -->%s</include>' % (NO_WEATHER, one) + m.group(1)[:-4]
+            + m.group(0).replace("ButtonMenu_LayoutGroup_Double\"", 'ButtonMenu_LayoutGroup_Double" condition="![%s]"' % NO_WEATHER, 1) + t[a + m.end():])
 def couch(rel, t):
     name = rel.split("/")[-1]
     if name == "Includes_DialogContextMenu.xml":
@@ -1145,7 +1213,7 @@ plain_label2 = plot_info = short_list = False
 for rel in ("1080i/Includes_Font.xml", "1080i/Includes_Labels.xml", "1080i/Includes_Info.xml", "1080i/Includes_OSD.xml", "1080i/Custom_1170_Dialog_HomeMenu.xml",
             "1080i/Includes_Settings.xml", "1080i/script-skinvariables-labels-includes.xml", "shortcuts/skinvariables-labels.xml",
             "1080i/Includes_Layouts.xml", "1080i/Custom_1163_Dialog_CustomMenu.xml", "1080i/Includes_Furniture.xml", "1080i/Home.xml",
-            "1080i/MyVideoNav.xml", "1080i/MyMusicNav.xml",
+            "1080i/MyVideoNav.xml", "1080i/MyMusicNav.xml", "1080i/Includes_Actions.xml",
             "1080i/Includes_Hubs.xml", "1080i/Includes_Views.xml", "1080i/Includes_Views_Combined.xml", "1080i/VideoFullScreen.xml",
             "1080i/Includes_Widgets.xml", "1080i/Includes_DialogInfo.xml", "1080i/DialogVideoInfo.xml", "1080i/VideoOSD.xml", "1080i/Includes_Categories.xml",
             "1080i/Includes_Images.xml", "1080i/Includes_Views_List.xml", "1080i/Includes_DialogContextMenu.xml", "1080i/DialogContextMenu.xml",
@@ -1261,6 +1329,15 @@ for rel in ("1080i/Includes_Font.xml", "1080i/Includes_Labels.xml", "1080i/Inclu
     if rel.endswith(("/MyVideoNav.xml", "/MyMusicNav.xml")):
         if "forest-bloom-polish: let go" not in t: t = t.replace("<window>", "<window>\n    " + LET_GO, 1)
         gone(t, LET_GO, "the window of " + rel.split("/")[-1], "Kodi can crash on the way back to Home")
+    if rel.endswith("/Includes_Spotlight.xml"):
+        if "forest-bloom-polish: spotlight with a film" not in t: t = no_film(t)
+        gone(t, "forest-bloom-polish: spotlight with a film", "the spotlight's buttons", "they are there without a film too")
+    if rel.endswith("/Includes_ButtonMenu.xml"):
+        if "forest-bloom-polish: no weather" not in t: t = no_weather(t)
+        gone(t, "forest-bloom-polish: no weather", "the Options panel's weather", "it says °F without a weather add-on")
+    if rel.endswith("/Includes_Actions.xml"):
+        if "forest-bloom-polish: one script" not in t: t = one_script(t)
+        gone(t, ONE_SCRIPT, "the script of the blur", "two scripts start at once with each list and Home")
     if rel.endswith("/Home.xml") and "forest-bloom-polish: curtain" not in t and "</controls>" in t:
         i = t.rindex("</controls>"); t = t[:i] + CURTAIN + nl + "    " + t[i:]          # last, so it is drawn over everything
     if rel.endswith("Includes_Hubs.xml"):

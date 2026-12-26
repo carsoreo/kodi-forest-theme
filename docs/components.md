@@ -69,7 +69,7 @@ the button says "Close Kodi".
 | `forest-bloom-kodi.sh`, `Forest bloom.xml` | Colour file, solid background and the artwork card on Home |
 | `kodi-tabs-five.sh` | TV: shows five Home tabs at once and gives long row names room |
 | `kodi-tabs-games.sh` | TV: a gamepad button beside the Home tabs that closes Kodi and goes to the games menu, see [Games button](#games-button) |
-| `kodi-polish.sh` | Icons in Fen Light's menus, the tile of an empty row or list, [letting go of an add-on's Python](safeguards.md#back-from-a-list) when a list closes, the three-line plot, the Top 10 numbers, and how numbers, dates and runtimes are written |
+| `kodi-polish.sh` | Icons in Fen Light's menus, the tile of an empty row or list, [letting go of an add-on's Python](safeguards.md#back-from-a-list) when a list closes, [one script where the skin starts several](safeguards.md#two-scripts-at-once), the three-line plot, the Top 10 numbers, and how numbers, dates and runtimes are written |
 | `kodi-film-page.sh` | The page of a film, a show, a season, an episode and a person, see [Title page](#title-page) |
 | `kodi-text-motion.sh` | "Forest" in Kodi's Settings, large text and less motion, see [Text size and motion](#text-size-and-motion) |
 | `night/kodi-night.sh` | Applies, refreshes or reverts Forest night: colours, highlight settings, graphics and the start-up screen |
@@ -89,7 +89,7 @@ What opens for a title when Fen Light has no part in it: a film, show, season or
 - The cast comes from TMDb. Where TMDb has none, Kodi's own cast from the library stands there.
 - Other layouts of the page that the skin offers (Flip, Flix) stay as they are, and so do music videos.
 
-The same script dims the small plates in a line of facts (4K, 5.1) and lines the spotlight's buttons on Home up with the text over them.
+The same script dims the small plates in a line of facts (4K, 5.1) and lines the spotlight's buttons on Home up with the text over them. `kodi-polish.sh` takes these buttons away while the spotlight has no film and nothing else to open (the weather, or a picture folder of the hub's own), and the weather tile from beside **Settings** in the Options panel while Kodi has no weather add-on.
 
 ### Text size and motion
 
