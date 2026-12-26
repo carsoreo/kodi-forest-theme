@@ -44,6 +44,8 @@ class HomeMenu(unittest.TestCase):
         self.assertIn("Kodi's library.", self.run_it()); menu = json.loads(self.menu.read_text("utf-8")); text = self.menu.read_text("utf-8")
         self.assertEqual([t["label"] for t in menu], ["$LOCALIZE[20342]", "$LOCALIZE[20343]"])
         self.assertEqual(forest_settings.named(menu, yours=forest_settings.OWN["tabs"][0]), ["Movies", "TV Shows"])
+        # OK on a tab opens all there is, not the first row: that one is empty on a new Kodi
+        self.assertEqual([t["path"] for t in menu], ["videodb://movies/titles/", "videodb://tvshows/titles/"])
         for t in menu:
             self.assertEqual(len(t["widgets"]), 4)
             for r in t["widgets"]:
@@ -57,6 +59,16 @@ class HomeMenu(unittest.TestCase):
         self.assertIn('id="focuscolor.name" type="string">x<', said)
         self.assertEqual(said.count("hub.home.replacewindow"), 1)
         before = self.files(); self.assertEqual(self.run_it(), ""); self.assertEqual(self.files(), before, "a second run changes nothing")
+
+    def test_remove_knows_the_one_of_earlier_versions_too(self):
+        """up to 1.9.1 a tab opened its first row; an update leaves such a menu as it is, and it is no change of somebody's"""
+        import forest_remove, types
+        text = (ROOT / "home_menu.py").read_text("utf-8"); program = types.ModuleType("home_menu"); path = list(sys.path); exec(text, program.__dict__); sys.path[:] = path
+        plan = types.SimpleNamespace(d={"programs": {"home_menu.py": text}}); self.menu.with_name(self.menu.name + ".forest-home").write_text("{}")
+        for fen in (True, False):
+            old = program.menu(fen, True); self.assertEqual([t["path"] for t in old[:2]], [t["widgets"][0]["path"] for t in old[:2]])
+            for menu in (old, program.menu(fen)): self.assertTrue(forest_remove.taken_out(plan, self.menu.as_posix(), menu, menu))
+            old[0]["label"] = "Mine"; self.assertFalse(forest_remove.taken_out(plan, self.menu.as_posix(), old, old))
 
     def test_with_fen_light_its_rows_and_the_browse_tab(self):
         self.fen(); self.assertIn("and Fen Light", self.run_it()); menu = json.loads(self.menu.read_text("utf-8")); self.assertEqual([t["label"] for t in menu][2:], ["Browse"])

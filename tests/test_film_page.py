@@ -10,7 +10,7 @@ sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "fenlight")]
 import test_tv_scripts, windows
 from test_tv_scripts import BASH, SKIN, UPSTREAM, Box
 
-SCRIPT, MARK = "kodi-film-page.sh", "<!-- forest-page v1 -->"
+SCRIPT, MARK = "kodi-film-page.sh", "<!-- forest-page v2 -->"
 PERSON = "String.IsEqual(ListItem.Property(tmdb_type),person)"
 FILES = ("DialogVideoInfo.xml", "Includes_DialogInfo.xml", "Includes_Spotlight.xml", "Includes_Info.xml")
 
@@ -74,6 +74,10 @@ class Page(unittest.TestCase):
         self.assertEqual(len(re.findall(r"\$VAR\[Label_Overlay_PlotBox\]", panel)), 4)
         for name in ("Budget", "Revenue"): self.assertIn("!String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.%s),$0)" % name, panel)
         self.assertIn('<param name="textbox">$VAR[Forest_PageBox]</param>', self.now["DialogVideoInfo.xml"])
+        # the format too, whatever is known about the money
+        self.assertEqual(len(re.findall(r"\$VAR\[Forest_PageFile\]</value>", panel)), 4)
+        file = re.search(r'<variable name="Forest_PageFile">.*?</variable>', self.now["Includes_DialogInfo.xml"])[0]
+        for word in ("VideoResolution", "VideoCodec", "VideoAspect", "AudioCodec"): self.assertIn("$INFO[ListItem." + word, file)
 
     def test_nothing_is_white_on_a_disc_but_the_focus(self):
         for page in (self.film, self.person):
@@ -133,7 +137,7 @@ class Page(unittest.TestCase):
         box = Box(self.LAYER); self.addCleanup(box.close)
         for name in (SCRIPT, "kodi-polish.sh", "kodi-text-motion.sh"): self.assertEqual(box.run(name).returncode, 0)
         same = lambda: {n: sorted(re.sub(r"\s*<!-- forest-[^>]*-->", "", box.text(SKIN + n)).split()) for n in FILES}; before = same()
-        for name in FILES: box.edit(SKIN + name, "forest-page v1", "forest-page v0")
+        for name in FILES: box.edit(SKIN + name, "forest-page v2", "forest-page v0")
         self.assertEqual(box.run(SCRIPT).returncode, 0)
         for name in FILES: self.assertIn(MARK, box.text(SKIN + name))
         self.assertEqual([n for n, t in same().items() if t != before[n]], [])

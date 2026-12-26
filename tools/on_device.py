@@ -166,7 +166,7 @@ def pin(kodi):
 
 GAMES = "script.forest.games"      # the way to the games menu, on the TV only
 # every add-on the theme copies in and that has to be on
-ADDONS = (GAMES, "script.forest.settings", *("resource.uisounds.forest." + s for s in ("mist", "wood", "dew", "felt", "reed", "chip")))
+ADDONS = (GAMES, "script.forest.settings", "screensaver.forestbloom", *("resource.uisounds.forest." + s for s in ("mist", "wood", "dew", "felt", "reed", "chip")))
 
 
 def enable(kodi, addon=GAMES):
@@ -276,7 +276,7 @@ def browse(d, now):
 
 
 # every controller map the theme has shipped, with the TV's path to its script in it (test_install.py holds the present one against this)
-KEYMAPS = ("a18f810d063861f2879ca33f84c773dd23815b2b4a0cc60e0c7dd343da9db696",)
+KEYMAPS = ("a18f810d063861f2879ca33f84c773dd23815b2b4a0cc60e0c7dd343da9db696", "419250f03f0bcd1c527d3dbdc7b5ac6a8869f288887de12c69b9341154bfefcd")
 
 
 def our_map(d, path):

@@ -13,6 +13,7 @@ What keeps the setup from breaking, and what to do when it breaks anyway.
 | A start of Kodi freezes all the same | Close Kodi and open it again | TV |
 | Kodi crashes on the way back from an add-on's list to Home | [Back from a list](#back-from-a-list): the list lets go of its add-on's Python first | Both |
 | Kodi 21 on Python 3.13 or later crashes as one script ends while another loads | [Two scripts at once](#two-scripts-at-once): the skin starts one where it started two to five. The rest is Kodi's own | Both; a Kodi that has the fault mended does not need it |
+| Kodi 21 crashes as another program connects to it or hangs up | [One line to Kodi](#one-line-to-kodi): a program keeps its connection | Both; Kodi 22 has it mended |
 | Kodi crashes and nothing says why | [Crash recorder](#crash-recorder): keeps what was running and Kodi's log | TV |
 | A script is killed, or the power goes, while it writes a file Kodi reads | [Whole files](#whole-files): every write goes to a file beside it that is then moved into place | Both |
 | Two scripts patch the same file at the same moment | [One at a time](#one-at-a-time): a lock that every patch script takes | Both |
@@ -164,6 +165,26 @@ Home in 0.05 s, the middle of 28 times each).
 
 **Undo:** the changes are marked `forest-bloom-polish: one script` in the skin's `Includes_Actions.xml` and `one name` in `DialogMusicInfo.xml`; the names are read in
 `Includes_Paths.xml` and `Includes_DialogInfo.xml`. `--remove` puts all four back. The next start of Kodi changes them again as long as `kodi-polish.sh` is there.
+
+## One line to Kodi
+
+For whoever writes a program that asks Kodi something over its port 9090 (JSON-RPC): a phone remote, home automation, a script.
+
+**The fault** is in Kodi 21 (`CTCPServer::Announce`). When something begins, ends or pauses, Kodi tells every program that is connected, and goes through its list of them without a lock. A
+program that connects or hangs up in that moment changes the list under it: SIGSEGV in the thread `Announce`. Seen with a program that opened a connection for each question, 20
+times a second, while songs were started and stopped. Kodi 22 has it mended.
+
+**What helps:** open one connection and keep it as long as Kodi runs. Give each question a number of its own, and switch the notices off if you do not read them, or Kodi
+fills a line that nobody empties:
+
+```json
+{"jsonrpc": "2.0", "id": 1, "method": "JSONRPC.SetConfiguration", "params": {"notifications": {"Player": false, "Playlist": false, "GUI": false, "System": false,
+ "VideoLibrary": false, "AudioLibrary": false, "Application": false, "Input": false, "Other": false}}}
+```
+
+The names count to the letter: Kodi says nothing about one that it does not know, and leaves that notice on. Its answer lists what is on.
+
+The theme's own programs beside Kodi ask it seldom or keep their line.
 
 ## Crash recorder
 

@@ -109,7 +109,7 @@ back on if they were on before.
 |---|---|
 | `kodi-player-theme.sh`, `player-art/` | Progress bar in the theme's colour, a solid strip behind the controls, a dark ground under the words of the info panel and the bookmarks (`info-graphics/make_player_art.py`) |
 | `confirm_stop.py`, `stop-prompt/` | The "Stop playback?" prompt |
-| `joystick.xml` | Controller map that opens the prompt from the B button |
+| `joystick.xml` | Controller map that opens the prompt from the B button. On the player's screen for music B goes back and the music plays on, and X opens the player's buttons; in Kodi's own map B stops the music there and only a click of the right stick opens them |
 
 The prompt offers **Continue Watching** (focused by default) and **Stop**.
 

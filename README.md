@@ -19,7 +19,7 @@ account and brings no source of films: Home shows Kodi's own library.
 - **A calm page for every film,** show, episode and person: who made it instead of codecs, and how far you are
 - **Consistent text:** "S3 E1", "2h 22m" and three-line plots on Home
 - **One pace for movement:** what opens takes 0.2 s, what closes 0.15 s, and nothing waits before it starts
-- **Large text, less motion** and quiet menu sounds in six styles, if you want them
+- **Large text, less motion** and quiet menu sounds in six styles, if you want them (the sounds with a keyboard or remote, not with a gamepad)
 - **Games button:** from Home to Batocera's games menu without a black screen in between
 - **Photo screensaver** with your own pictures, a clock, today's and tomorrow's weather; darker at night
 

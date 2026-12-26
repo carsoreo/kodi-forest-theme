@@ -1,10 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Overrides Kodi's controller mapping in fullscreen video: B asks before stopping (default stops instantly).
-     Holding B still returns to the menus with the video playing. Installed to userdata/keymaps/joystick.xml. -->
+     Holding B still returns to the menus with the video playing. Installed to userdata/keymaps/joystick.xml.
+     On the music player's screen B goes back and the music plays on (default stops it), Y goes back as it came, and X opens
+     the player's buttons, and closes them (default: the settings of a visualisation). A stays Pause, up and down stay next and previous. -->
 <keymap>
   <FullscreenVideo>
     <joystick profile="game.controller.default">
       <b>RunScript(/userdata/system/kodi-theme/confirm_stop.py)</b>
     </joystick>
   </FullscreenVideo>
+  <Visualisation>
+    <joystick profile="game.controller.default">
+      <b>Back</b>
+      <x>OSD</x>
+      <y>Back</y>
+    </joystick>
+  </Visualisation>
+  <MusicOSD>
+    <joystick profile="game.controller.default">
+      <x>Close</x>
+    </joystick>
+  </MusicOSD>
 </keymap>

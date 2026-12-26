@@ -50,10 +50,10 @@ PATCHES = {
         (SKIN + "Includes_Widgets.xml", ".pre-polish", "/empty/landscape.png", ("fallback/no-results-", "fallback/none-")),
         (SKIN + "Includes_Info.xml", ".pre-polish", "forest-bloom-polish: still plot v6", ("<font>font_main_plot</font>", "<font>font_plot</font>"))],
     "kodi-film-page.sh": [
-        (SKIN + "DialogVideoInfo.xml", ".pre-page", "forest-page v1", ("<include>DialogInfo_Main_Group</include>", "<include>DialogInfo_Other_Group</include>")),
-        (SKIN + "Includes_DialogInfo.xml", ".pre-page", "forest-page v1", ('<include name="DialogInfo_Button_PlayBrowse">', '<include name="DialogInfo_Button_Play">')),
-        (SKIN + "Includes_Spotlight.xml", ".pre-page", "forest-page v1", ("<centertop>160</centertop>", "<centertop>150</centertop>")),
-        (SKIN + "Includes_Info.xml", ".pre-page", "forest-page v1", ("<textcolor>ff2a2a2a</textcolor>", "<textcolor>ff2b2b2b</textcolor>"))],
+        (SKIN + "DialogVideoInfo.xml", ".pre-page", "forest-page v2", ("<include>DialogInfo_Main_Group</include>", "<include>DialogInfo_Other_Group</include>")),
+        (SKIN + "Includes_DialogInfo.xml", ".pre-page", "forest-page v2", ('<include name="DialogInfo_Button_PlayBrowse">', '<include name="DialogInfo_Button_Play">')),
+        (SKIN + "Includes_Spotlight.xml", ".pre-page", "forest-page v2", ("<centertop>160</centertop>", "<centertop>150</centertop>")),
+        (SKIN + "Includes_Info.xml", ".pre-page", "forest-page v2", ("<textcolor>ff2a2a2a</textcolor>", "<textcolor>ff2b2b2b</textcolor>"))],
     "kodi-tabs-five.sh": [
         (SKIN + "Includes_Categories.xml", ".pre-tabs5", "forest-bloom-tabs5 v5", ("<movement>3</movement>", "<movement>2</movement>")),
         (SKIN + "Includes_Hubs.xml", ".pre-tabs5", "forest-bloom-tabs5 v5", ("Skin.String(Hubs.MenuStyle,Text)", "Skin.String(Hubs.MenuStyle,Words)"))],

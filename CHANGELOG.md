@@ -4,6 +4,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-26
+
+### Changed
+
+- On the player's screen for music B goes back to the menus and the music plays on, as Y does, and X opens the player's buttons. In Kodi's own controller map B stopped the music, and only a
+  click of the right stick led to repeat, shuffle and the queue.
+
+### Fixed
+
+- The screensaver is switched on when it is installed. It was off on a Kodi that had not had it before, and whoever selected it got an error box after a few minutes instead.
+- On a new Kodi the panels, dialogs and notices were purple wherever no film was in focus: the skin's setup chooses a purple picture for behind them. Now that ground is a plain dark one. The
+  skin's own background colours (Purple, Green and so on) have no effect any more, also for the whole screen where its blur is off; a picture of your own that you chose there stays.
+- OK on the tabs of [the ready Home](docs/installation.md#a-ready-home) opens all films and all shows. It opened the first row, "In progress", which is empty until you have begun something. A Home that is
+  there already stays as it is; `home_menu` off, install, on, install brings the new one.
+- The panel that Up opens on the page of a film says the format of its file, as the documents did all along.
+- `--remove` takes `.local`, `scripts` and `services` along when nothing is left in them.
+
+### Documentation
+
+- [One line to Kodi](docs/safeguards.md#one-line-to-kodi): why Kodi 21 can crash when another program connects to it or hangs up, and what a program that asks it something does about that.
+- Menu sounds come with a keyboard, a remote or a phone, but not with a gamepad: Kodi 21.3 plays none for it, its own neither.
+
 ## [1.9.1] - 2026-12-26
 
 ### Changed

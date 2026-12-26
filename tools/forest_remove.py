@@ -343,7 +343,7 @@ def taken_out(plan, main, kept, menu):
     program = types.ModuleType("home_menu"); path = list(sys.path)
     try: exec(plan.d["programs"]["home_menu.py"], program.__dict__)
     finally: sys.path[:] = path
-    return any(m in (program.menu(True), program.menu(False)) for m in (kept, menu))
+    return any(m in [program.menu(fen, older) for fen in (True, False) for older in (True, False)] for m in (kept, menu))
 
 
 def on_copies(plan):
@@ -521,7 +521,9 @@ def do(plan, folder):
         if mine(path): delete(plan, path)
     ours = [p[len(plan.theme) + 1:].split("/")[:-1] for p in plan.d["ours"] if mine(p)]
     empty(*(plan.theme + "/" + f for f in sorted({"/".join(f[:n]) for f in ours for n in range(1, len(f) + 1)}, key=len, reverse=True)), plan.theme)          # those between them too
-    if plan.d["device"] == "tv": lib = os.path.dirname(plan.theme) + "/.local/lib/python3.12"; empty(lib + "/site-packages/__pycache__", lib + "/site-packages", lib)
+    if plan.d["device"] == "tv":          # a new box has none of these
+        system = os.path.dirname(plan.theme); lib = system + "/.local/lib/python3.12"
+        empty(lib + "/site-packages/__pycache__", lib + "/site-packages", lib, system + "/.local/lib", system + "/.local", system + "/scripts", system + "/services")
     for name in ("log_tagger", "log_library", "timer_report"): empty("%s/addon_data/%s/%s" % (plan.user, HELPER, name))
 
 

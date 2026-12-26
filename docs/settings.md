@@ -24,7 +24,7 @@ These are at the top of the file. [batocera-forest](https://github.com/carsoreo/
 | `accent` | forest | The accent colour | forest, teal, blue, violet, rose, red, amber, slate, or a colour such as #2A5FB0 |
 | `text` | normal | Text size. large: what has to be read is about a fifth larger. Subtitles stay as they are | normal, large |
 | `motion` | full | less: nothing slides, zooms or turns; a change is a short fade or comes at once | full, less |
-| `sounds` | off | Sounds of the menus, never while something plays. off: as Kodi was before | off, mist, wood, dew, felt, reed, chip |
+| `sounds` | off | Sounds of the menus, never while something plays; [not with a gamepad](#notes). off: as Kodi was before | off, mist, wood, dew, felt, reed, chip |
 | `clock` | auto | 12 or 24 hours. auto: as Kodi's region has it | auto, 12, 24 |
 | `date` | auto | December 24 or 24 December. auto: as `dates` below says | auto, month first, day first |
 | `temperature` | auto | F or C. auto: as Kodi's region has it | auto, F, C |
@@ -52,7 +52,7 @@ These are at the top of the file. [batocera-forest](https://github.com/carsoreo/
 | Setting | Default | What it does | Values |
 |---|---|---|---|
 | `volume` | keep | The box's volume while Kodi runs. keep: as it is | 0 to 100, keep |
-| `stop_prompt` | on | B asks before a video stops. off: it stops at once | on, off |
+| `stop_prompt` | on | B asks before a video stops. off: it stops at once; from the next install on Kodi's own controller map is back, where B stops the music on its player's screen too | on, off |
 | `trakt_notice` | off | "Trakt authorized in 0.5s" at each start of Kodi. Messages about errors stay as they are | on, off |
 | `episode_notice` | on | "3 new episodes" after a start of Kodi | on, off |
 
@@ -90,7 +90,7 @@ Of the tiles, By Runtime and Year in Review need such a build.
   put into them at each start of Kodi on the TV and at each install, so all of Kodi follows, the weather too.
 - **Text size and motion** need a start of Kodi. Titles in the largest letters grow by a tenth only, so that they are not cut. With less motion a
   long name in focus still runs through its line: it could not be read otherwise.
-- **Sounds** are Kodi's own: Settings, System, Audio has the same six ("Forest Sounds: Mist" and so on) and their volume. What you change there
+- **Sounds** come with a keyboard, a remote or a phone. With a gamepad Kodi 21.3 plays no menu sounds, its own neither. They are set in Kodi too: Settings, System, Audio has the same six ("Forest Sounds: Mist" and so on) and their volume. What you change there
   stays. Before the first sound the theme notes the three values Kodi had, and `off` puts back those that are still the theme's.
 - **On the page, but not here:** Letters and Seasonal letters belong to batocera-forest, and are there only on a box that has it. Home rows on the
   page are the ones Home has: a row you untick is taken out, one you tick comes back. The commands above only say what an install adds.
@@ -99,7 +99,9 @@ Of the tiles, By Runtime and Year in Review need such a build.
   the mobile device it takes an install; `suggestions` only where the add-on for it is.
 - **English:** Kodi has its American spelling in an add-on of its own, "English (US)". It is used where that add-on is installed and Kodi's region is
   one of the USA's; dates, clock, units and the order of lists stay as they are. With any other region Kodi stays as it is.
-- **Suggestions:** without them the search lists your recent searches until you type, and nothing after that. The setting needs the skin's add-on for it (plugin.program.autocompletion).
+- **Background:** the skin's own background colours (Purple, Green and so on in its settings) have no effect: its setup chooses one by itself, and the theme's ground is plain and dark. A picture of
+  your own that you choose there is shown.
+- **Suggestions:** without them the search lists your recent searches until you type, where the installed Fen Light keeps them, and nothing after that. The setting needs the skin's add-on for it (plugin.program.autocompletion).
 - **Language:** menus follow Kodi's language. The few words this theme adds itself ("Games", "Recent Searches", the stop prompt, the
   notices) are English only so far. Tabs are found by the names in `tabs`, or by the skin's own names in any language.
 - **Volume:** with a number, the box goes to that level when Kodi starts and back when it closes. A film is quieter than most games, so

@@ -35,8 +35,8 @@ On Batocera: START in the games menu, **Kodi Media Center**. In Kodi:
 3. Settings > Add-ons > Install from zip file: `repository.jurialmunkey` from there. Then Install from repository > **jurialmunkey Alpha Repository** >
    Look and feel > Skin > **Arctic Fuse 2**. TMDb Helper comes with it.
 4. Say yes to the new skin within ten seconds, or Kodi goes back to the old one. The skin's setup wizard then asks for colours, dialogs and a layout. The first two do not matter,
-   the theme brings its own. As layout take **Advanced**.
-5. Close Kodi. The installer gives a new skin [a ready Home](#a-ready-home) with tabs.
+   the theme brings its own. As layout take **Advanced**. Where it offers prebuilt menus after that, take the first. Wait until "Please wait..." is gone.
+5. Close Kodi: **Quit** in the panel that **B** opens on Home. The installer gives a new skin [a ready Home](#a-ready-home) with tabs.
 
 ## The installer
 
@@ -100,7 +100,7 @@ has one. If the menus do not change, [rebuild them yourself](#rebuilding-the-hom
 
 A changed service file takes effect after a restart of the TV box.
 
-**Screensaver.** Name your folder of photos, `python install.py tv --set photos /userdata/my-photos` (16:9 fits; others are cropped), and enable and
+**Screensaver.** Name your folder of photos, `python install.py tv --set photos /userdata/my-photos` (16:9 fits; others are cropped), and
 select the screensaver in Kodi's settings. The [other choices](settings.md#screensaver-tv) are settings too. The weather needs a Kodi
 weather add-on, whose place it names. Something else on the box can write it instead, to `/userdata/screensaver/weather.txt`: today on the first line, its
 parts with ` · ` between them, and tomorrow on the second. That file counts while it is less than three hours old.
@@ -293,29 +293,6 @@ the menu file it is named after, then [rebuild the menus](#rebuilding-the-home-m
 `[]` in the `*.forest-rows` file beside the menu file and run the installer again; for a genre menu, in its `*.forest-genres` file.
 
 **Six tabs on the mobile device.** Restore the three `*.pre-six` files, then run the later theme scripts again.
-
-### Taking all of it off (TV)
-
-There is no command for this yet. The steps are put together from what the installer does; nobody has gone through them in one go.
-
-1. On the computer, let the installer put back what it can. For each of `home_menu`, `genre_folders`, `stop_prompt`, `steady_start`,
-   `weekly_check`, `crash_recorder` and `fen_light`: `python install.py tv --set <setting> off`. For each of `text`, `motion`, `sounds`, `clock` and
-   `temperature`: `--set <setting> default`. Then `--set english auto`, `--set trakt_notice on`, and `python install.py tv`.
-2. With Kodi closed, on the box, delete the theme's scripts, so that they do not patch the skin again:
-
-   ```sh
-   cd /userdata/system/scripts
-   rm -f aa-kodi-settings-guard.sh kodi-notices.sh kodi-volume.sh fenlight-look.sh tmdbh-trakt-pages-fix.sh
-   rm -f forest-bloom-kodi.sh kodi-player-theme.sh kodi-polish.sh kodi-tabs-five.sh kodi-tabs-games.sh kodi-text-motion.sh zz-kodi-night.sh
-   rm -f /userdata/system/services/health_weekly /userdata/system/services/crash_record
-   ```
-3. Start Kodi and choose its own skin. Uninstall Arctic Fuse 2 and TMDb Helper, and install them again if you want to keep them: that takes
-   every patch away. Uninstall **Forest**, **Forest Games**, **Forest Bloom Photo Frame** and the six **Forest Sounds** too.
-4. Close Kodi and delete the folder `/userdata/system/kodi-theme`. `/userdata/system/forest.json` belongs to the other Forest projects as
-   well: keep it while you use one of them.
-5. Auto-update stays off for the add-ons [on this list](safeguards.md#auto-update-of-the-patched-add-ons): switch it on again on each one's page.
-
-The backups in `/userdata/system/kodi-backups` stay until you delete them.
 
 ### Rebuilding the Home menus
 

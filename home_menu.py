@@ -30,13 +30,14 @@ def row(label, path, style="Poster"):
 def fen(mode, action, name): return row(name, FEN % (mode, action, name.replace(" ", "+")))
 
 
-def tab(label, icon, name, rows):
+def tab(label, icon, name, rows, path=None):
     out = {"label": label, "icon": "special://skin/extras/icons/%s.png" % icon, "target": "videos", "submenu": [], "widgets": rows, "guid": "guid-home-tab-" + name}
-    if rows: out.update(path=rows[0]["path"], use_as_widget="True")
+    if rows: out.update(path=path or rows[0]["path"], use_as_widget="True")
     return out
 
 
-def menu(with_fen):
+def menu(with_fen, older=False):
+    """older: as 1.9.1 and before made it, for forest_remove.py. There a tab opened its first row, and that is empty until somebody has begun a film"""
     films = [row(words(31404), LISTS % "InProgressMovies", "Landscape"), row(words(31398), LISTS % "NewMovies"),
              row(words(31406), LISTS % "TopRatedMovies"), row(words(31408), LISTS % "RandomMovies")]
     shows = [row(words(31403), "library://video/tvshows/inprogressshows.xml", "Landscape"), row(words(31400), LISTS % "NewEpisodes", "Landscape"),
@@ -44,7 +45,8 @@ def menu(with_fen):
     if with_fen:
         films[1:1] = [fen("build_movie_list", "tmdb_movies_popular", "Popular"), fen("build_movie_list", "tmdb_movies_in_theaters", "In Theaters")]
         shows[1:1] = [fen("build_tvshow_list", "tmdb_tv_popular", "Popular"), fen("build_tvshow_list", "tmdb_tv_airing_today", "Airing Today")]
-    return [tab(words(20342), "film", "movies", films), tab(words(20343), "tv", "shows", shows)] + ([tab("Browse", "binoculars", "browse", [])] if with_fen else [])
+    all_films, all_shows = (None, None) if older else ("videodb://movies/titles/", "videodb://tvshows/titles/")
+    return [tab(words(20342), "film", "movies", films, all_films), tab(words(20343), "tv", "shows", shows, all_shows)] + ([tab("Browse", "binoculars", "browse", [])] if with_fen else [])
 
 
 def write(path, text):

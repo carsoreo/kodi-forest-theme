@@ -26,7 +26,8 @@ This is about a TV box with Batocera and a gamepad. What needs the add-on Fen Li
 
 ## 2. Buttons
 
-The theme changes one button: **B** while a video plays asks before it stops (section 4). All others are Kodi's own:
+**B** while a video plays asks before it stops (section 4), and on the player's screen for music it leaves the music on. The other
+buttons in the menus and in a video are Kodi's own:
 
 | Button | In the menus | While a video plays |
 |---|---|---|
@@ -34,12 +35,22 @@ The theme changes one button: **B** while a video plays asks before it stops (se
 | **B** | Back | "Stop playback?" |
 | **Hold B** | | Back to the menus; the video keeps playing |
 | **X**, or **hold A** | Options for what is in focus | Player controls |
-| **Y** | Back to the video that plays behind the menus | |
+| **Y** | Back to the video or the music that plays behind the menus | |
+
+While music plays, on the player's screen:
+
+| Button | Does |
+|---|---|
+| **B** or **Y** | Back to the menus; the music plays on |
+| **X** | The player's buttons, and **X** or **B** closes them: next, stop, repeat, shuffle. **Down** from there: the queue |
+| **A** | Pause and resume |
+| **Up / Down** | Next / previous song |
 
 ## 3. Home
 
 - **Tabs** across the top, all visible at once. **Down** goes into the rows of a tab; the line at the bottom names them, and an arrow
-  says that more follow. The clock is at the bottom right
+  says that more follow. A clock at the bottom right is there with **Clock** in
+  Settings > Skin > Interface on; it takes the place of the Options icon, and **B** still opens Options
 - **Up** on a tab opens its genre menu, if you have set one up in the skin
 - With a title in focus the top of the screen shows its logo, year, age rating, length, up to three lines of plot and its rating. The
   picture on the right is that title's artwork
@@ -50,7 +61,7 @@ The theme changes one button: **B** while a video plays asks before it stops (se
 
 What you change on Home in the skin stays so.
 
-**The page of a film,** show, episode or person opens with OK, or with "Information" in its menu. Its buttons are the skin's own: Play, Trailer, Wiki, your rating, artwork,
+**The page of a film,** show, episode or person opens with **Information** in its menu (**X**); on a new Kodi OK plays a film of the library at once. Its buttons are the skin's own: Play, Trailer, Wiki, your rating, artwork,
 refresh. **Up** from them opens the whole plot with everything else that is known, also the video's format. **Down** goes to the director and the writer, then to the cast.
 
 ## 4. The stop prompt
@@ -80,7 +91,7 @@ Nothing new and nothing wrong: no notice.
 
 ## 7. Settings
 
-**Settings, Forest** in Kodi: colour, text size, motion, the sounds of the menus, clock, date, temperature, and what the theme does in Kodi.
+**Settings, Forest** in Kodi: colour, text size, motion, the sounds of the menus (with a keyboard or remote, not with a gamepad), clock, date, temperature, and what the theme does in Kodi.
 Up and Down move, Left, Right or Select change. A line that says "After the next start" waits for one; when you leave the page it offers to restart
 Kodi, and "Later" is fine too. Where Kodi cannot be opened again by itself, the button says "Close Kodi".
 

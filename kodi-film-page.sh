@@ -14,7 +14,7 @@
 K=${KODI_DIR:-/userdata/system/.kodi}
 A=$K/addons
 S=$A/skin.arctic.fuse.2/1080i
-MARK="forest-page v1"
+MARK="forest-page v2"
 # one script at a time: the installer's steps can run beside a start of Kodi. The lock is on the open folder (descriptor 9),
 # so it ends with the script, also a killed one; a script started from this one has it already. Busy for 10 s: change nothing
 lock() {
@@ -275,7 +275,10 @@ def window(t):
 
 MONEY = lambda name: there(tmdb(name)) + " + !String.IsEqual(%s,$0)" % tmdb(name)
 def said(name, number_): return "[CR][CR][B][COLOR=dialog_fg_90]$LOCALIZE[%d][/COLOR][/B][CR]%s" % (number_, info(tmdb(name)))
-PANEL = '<variable name="Forest_PageBox">' + "".join(tag("value", "$VAR[Label_Overlay_PlotBox]" + what, **({"condition": on} if on else {})) for on, what in (
+# the file's format, which the skin has on its own page only
+FILE = ('<variable name="Forest_PageFile"><value condition="!String.IsEmpty(ListItem.VideoCodec)">[CR][CR][B][COLOR=dialog_fg_90]$LOCALIZE[31207][/COLOR][/B][CR][UPPERCASE]$INFO[ListItem.VideoResolution,, · ]'
+        "$INFO[ListItem.VideoCodec]$INFO[ListItem.VideoAspect, · ,:1]$INFO[ListItem.AudioCodec, · ,]$VAR[Label_ListItem_AudioChannels, · ,][/UPPERCASE]</value></variable>")
+PANEL = FILE + "\n    " + '<variable name="Forest_PageBox">' + "".join(tag("value", "$VAR[Label_Overlay_PlotBox]" + what + "$VAR[Forest_PageFile]", **({"condition": on} if on else {})) for on, what in (
     (MONEY("Budget") + " + " + MONEY("Revenue"), said("Budget", 31265) + said("Revenue", 31264)), (MONEY("Budget"), said("Budget", 31265)), (MONEY("Revenue"), said("Revenue", 31264)), ("", ""))) + "</variable>"
 # an episode's plot has its name over it
 PLOT = ('<variable name="Forest_PagePlot"><value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Title,[B],[/B]]$VAR[Label_Plot,[CR],]</value>'

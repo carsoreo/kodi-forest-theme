@@ -374,16 +374,36 @@ class SkinLabels(Box):
         self.assertNotIn("script of the blur", self.run_script("kodi-polish.sh"))
         one = E.fromstring(read(actions)).find("include"); does = [(e.get("condition"), e.text) for e in one.iter("onload")]
         # exactly one of the three runs, whatever the settings say; the script only with a folder of pictures
-        def runs(**strings):
-            true = lambda c: all((not strings.get(re.search(r"Skin\.String\(Background\.(\w+)\)", part)[1])) != part.strip().startswith("!") for part in c.split(" + "))
-            return [text for c, text in does[1:] if true(c)]
+        def true(condition, strings):
+            def one(m):
+                says = strings.get(m[2], "") or ""; return str(not says if m[1] == "IsEmpty" else says.startswith(m[3]))
+            c = re.sub(r"String\.(IsEmpty|StartsWith)\(Skin\.String\(Background\.(\w+)\)(?:,([^)]*))?\)", one, condition)
+            return eval(c.replace("[", "(").replace("]", ")").replace("!", " not ").replace("|", " or ").replace("+", " and "))
+        def runs(**strings): return [text for c, text in does[1:] if true(c, strings)]
+        own = "special://skin/extras/backgrounds/blur/"; plain = ["SetProperty(TMDbHelper.Blur.Fallback,%scoal_blur.jpg,Home)" % own]
         self.assertEqual(does[0], (None, "SetProperty(TMDbHelper.Blur.SourceImage,$PARAM[sourceimage],Home)"))
-        self.assertEqual(runs(), ["SetProperty(TMDbHelper.Blur.Fallback,special://skin/extras/backgrounds/blur/purple_blur.jpg,Home)"])
+        # the skin's setup chooses one of its coloured pictures by itself: a new Kodi had purple panels
+        self.assertEqual(runs(), plain); self.assertEqual(runs(Image=own + "purple_blur.jpg"), plain)
         self.assertEqual(runs(Image="a.jpg"), ["SetProperty(TMDbHelper.Blur.Fallback,$INFO[Skin.String(Background.Image)],Home)"])
         self.assertEqual(runs(MultiImage="pictures/"), [run]); self.assertEqual(runs(MultiImage="pictures/", Image="a.jpg"), [run])
         self.assertEqual(read(actions + ".pre-episodes"), skin)
         self.assertEqual(read(actions).count(run), 2)                 # the one for a window that closes is in no window: left alone
         once = self.tree(self.SKIN); self.run_script("kodi-polish.sh"); self.assertEqual(self.tree(self.SKIN), once)
+        # a box that has the purple one from 1.9.1
+        line = '<onload condition="String.IsEmpty(Skin.String(Background.MultiImage)) + %sString.IsEmpty(Skin.String(Background.Image))">SetProperty(TMDbHelper.Blur.Fallback,%s,Home)</onload>'
+        new = read(actions); at = new.index("one script -->") + len("one script -->"); end = new.index('<onload condition="!String.IsEmpty(Skin.String(Background.MultiImage))"')
+        self.write(self.SKIN, {actions: new[:at] + line % ("", own + "purple_blur.jpg") + line % ("!", "$INFO[Skin.String(Background.Image)]") + new[end:]})
+        self.run_script("kodi-polish.sh"); self.assertEqual(read(actions), new)
+
+    def test_the_windows_of_the_settings_are_not_purple(self):
+        """on a new skin its setup has chosen the purple picture: it lay behind every panel over the settings"""
+        rel = "1080i/Includes_Images.xml"; own = "special://skin/extras/backgrounds/blur/"
+        skin = ('<includes><variable name="Image_SimpleBackground"><value condition="!String.IsEmpty(Skin.String(Background.Image))">$INFO[Skin.String(Background.Image)]</value>'
+                '<value>%spurple_blur.jpg</value></variable></includes>\n' % own)
+        self.write(self.SKIN, {rel: skin}); self.run_script("kodi-polish.sh"); text = (self.kodi / self.SKIN / rel).read_text("utf-8")
+        first, *others = E.fromstring(text).find("variable").findall("value"); self.assertEqual(first.text, own + "coal_blur.jpg"); self.assertEqual(len(others), 2)
+        self.assertEqual(first.get("condition"), "[String.IsEmpty(Skin.String(Background.Image)) | String.StartsWith(Skin.String(Background.Image),%s)]" % own)          # a picture of one's own stays
+        self.run_script("kodi-polish.sh"); self.assertEqual((self.kodi / self.SKIN / rel).read_text("utf-8"), text)
 
     def test_the_blur_keeps_its_script_when_the_skin_changed(self):
         run, actions, says = self.BLUR; skin = "<includes><include name=\"_Action_Blur_Onload\"><onload>%s</onload></include></includes>\n" % run

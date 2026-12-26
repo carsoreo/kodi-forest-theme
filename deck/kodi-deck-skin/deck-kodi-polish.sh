@@ -204,11 +204,21 @@ FROM_MENUS = '<onunload condition="Player.HasVideo">SetProperty(forest.fromMenus
 LET_GO = '<onunload>RunScript(special://skin/addon.xml)</onunload><!-- forest-bloom-polish: let go -->'
 # Every list, and Home each time it comes back, starts a script of the skin for one word: the picture that the blur falls back to. In the
 # same instant another script of the skin starts, and on Python 3.13 and later Kodi 21 can crash when one script ends while another still
-# loads (docs/safeguards.md, "Two scripts at once"). The skin can say that word itself: the picture of its settings, or else the purple one.
+# loads (docs/safeguards.md, "Two scripts at once"). The skin can say that word itself: the picture of its settings, or else a plain dark one. The coloured
+# ones that the skin comes with do not count as a choice: its setup puts one in, and on a new skin every panel was purple.
 # Only a folder of background pictures needs the script, for the one that is on. Done only while the script's file says what is said here
 BLUR_FILE = "special://skin/shortcuts/builtins/skinvariables-blurfallback.json"
 BLUR_RUN = "RunScript(script.skinvariables,run_executebuiltin=%s,use_rules)</onload>" % BLUR_FILE
 ONE_SCRIPT = "<!-- forest-bloom-polish: one script -->"
+BLUR_SET = '<onload condition="String.IsEmpty(Skin.String(Background.MultiImage)) + %s">SetProperty(TMDbHelper.Blur.Fallback,%s,Home)</onload>'
+BLUR_OWN = "special://skin/extras/backgrounds/blur/"
+BLUR_ANY = "[String.IsEmpty(Skin.String(Background.Image)) | String.StartsWith(Skin.String(Background.Image),%s)]" % BLUR_OWN
+BLUR_SAY = BLUR_SET % (BLUR_ANY, BLUR_OWN + "coal_blur.jpg") + BLUR_SET % ("!" + BLUR_ANY, "$INFO[Skin.String(Background.Image)]")
+# as 1.9.1 said it
+BLUR_SAID = BLUR_SET % ("String.IsEmpty(Skin.String(Background.Image))", BLUR_OWN + "purple_blur.jpg") + BLUR_SET % ("!String.IsEmpty(Skin.String(Background.Image))", "$INFO[Skin.String(Background.Image)]")
+# the windows of the settings and the add-ons ask for that picture by another name
+GROUND_ASKED = '<variable name="Image_SimpleBackground">'
+GROUND_PLAIN = GROUND_ASKED + '<!-- forest-bloom-polish: plain ground --><value condition="%s">%scoal_blur.jpg</value>' % (BLUR_ANY, BLUR_OWN)
 def one_script(t):
     old = "<onload>" + BLUR_RUN
     try:
@@ -218,8 +228,7 @@ def one_script(t):
                         "actions": ["SetProperty(TMDbHelper.Blur.Fallback,{blur_image},Home)"]} and re.fullmatch(r"special://[\w/.-]+", last)
     except (OSError, ValueError, LookupError, TypeError): same = False
     if not same or t.count(old) != 1: return t
-    say = '<onload condition="String.IsEmpty(Skin.String(Background.MultiImage)) + %sString.IsEmpty(Skin.String(Background.Image))">SetProperty(TMDbHelper.Blur.Fallback,%s,Home)</onload>'
-    return t.replace(old, ONE_SCRIPT + say % ("", last) + say % ("!", "$INFO[Skin.String(Background.Image)]")
+    return t.replace(old, ONE_SCRIPT + BLUR_SAY
                      + '<onload condition="!String.IsEmpty(Skin.String(Background.MultiImage))">' + BLUR_RUN)
 # Kodi's first 15-20 s are busy and Home's rows built one after another, so a tab can stand empty for 24 s:
 # while a start-up flag of Fen Light's is up (only some builds set it) Home keeps showing the
@@ -1336,7 +1345,7 @@ for rel in ("1080i/Includes_Font.xml", "1080i/Includes_Labels.xml", "1080i/Inclu
         if "forest-bloom-polish: no weather" not in t: t = no_weather(t)
         gone(t, "forest-bloom-polish: no weather", "the Options panel's weather", "it says °F without a weather add-on")
     if rel.endswith("/Includes_Actions.xml"):
-        if "forest-bloom-polish: one script" not in t: t = one_script(t)
+        t = one_script(t) if ONE_SCRIPT not in t else t.replace(BLUR_SAID, BLUR_SAY)
         gone(t, ONE_SCRIPT, "the script of the blur", "two scripts start at once with each list and Home")
     if rel.endswith("/Home.xml") and "forest-bloom-polish: curtain" not in t and "</controls>" in t:
         i = t.rindex("</controls>"); t = t[:i] + CURTAIN + nl + "    " + t[i:]          # last, so it is drawn over everything
@@ -1482,6 +1491,7 @@ for rel in ("1080i/Includes_Font.xml", "1080i/Includes_Labels.xml", "1080i/Inclu
     if rel.endswith("Includes_Info.xml"): t = ALBUM_TWICE.sub(r"\g<1>song\g<2>", t).replace(DISCS, DISCS[1:].replace("IsEqual", "IsGreater").replace(",0)", ",1)"))
     if rel.endswith("Includes_Labels.xml"): t = NO_RATING.sub(r"\g<1>", t)
     if rel.endswith("Includes_Images.xml") and SONG + IN_LIBRARY not in t: t = t.replace(IN_LIBRARY, SONG + IN_LIBRARY, 1)
+    if rel.endswith("Includes_Images.xml") and GROUND_PLAIN not in t: t = t.replace(GROUND_ASKED, GROUND_PLAIN, 1)
     if rel.endswith("Includes_Furniture.xml"):
         t = COUNT.sub(count, t)
         t = t.replace("Integer.IsEqual(Container.NumItems,1)</param>", "Integer.IsEqual(Container.NumItems,1) + !%s</param>" % SEASON)

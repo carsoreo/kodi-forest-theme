@@ -343,7 +343,7 @@ class ForTheNextStart(unittest.TestCase):
                     for j in group} - ({"genre_folders.py"} if device == "deck" else {"deck-kodi-polish.sh", "kodi-text-motion.sh", "tmdbh-small-fixes.sh"})
             self.assertEqual(jobs - there, set(), device)
             self.assertLessEqual({"forest_start.py", "forest_restart.py", "forest_settings.py", "accent.py", "joystick.xml"}, there)
-            for a in on_device.ADDONS: self.assertEqual("%s/addons/%s/addon.xml" % (d["kodi"], a) in out, device == "tv" or a != "script.forest.games", a)
+            for a in on_device.ADDONS: self.assertEqual("%s/addons/%s/addon.xml" % (d["kodi"], a) in out, device == "tv" or a not in ("script.forest.games", "screensaver.forestbloom"), a)
 
     def test_the_sounds_are_free_whole_and_small(self):
         styles = f.KNOWN["sounds"][1].can.split(", ")[1:]

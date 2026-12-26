@@ -191,6 +191,11 @@ class Homes(Case):
         logos = d.user / "addon_data/plugin.video.themoviedb.helper/crop_v2_readable"; logos.mkdir(); (logos / "a.png").write_bytes(b"x")
         d.go("--remove"); self.same(d)
 
+    def test_no_empty_folder_stays(self):
+        d = self.device(); d.on(); system = d.theme.parent; made = [system / p for p in (".local", "scripts", "services")]
+        self.assertTrue(all(p.is_dir() for p in made)); d.go("--remove")
+        for p in made: self.assertFalse(p.is_dir() and not any(q.is_file() for q in p.rglob("*")), p.name)
+
     def test_a_starter_of_your_own_stays(self):
         d = self.device(); d.on(); steady = d.theme.parent / ".local/lib/python3.12/site-packages/usercustomize.py"; steady.write_text(steady.read_text("utf-8") + "\n# mine\n", "utf-8")
         self.assertIn("it is not the theme's", d.go("--remove")); self.assertTrue(steady.exists())
