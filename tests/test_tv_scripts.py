@@ -50,10 +50,10 @@ PATCHES = {
         (SKIN + "Includes_Widgets.xml", ".pre-polish", "/empty/landscape.png", ("fallback/no-results-", "fallback/none-")),
         (SKIN + "Includes_Info.xml", ".pre-polish", "forest-bloom-polish: still plot v6", ("<font>font_main_plot</font>", "<font>font_plot</font>"))],
     "kodi-film-page.sh": [
-        (SKIN + "DialogVideoInfo.xml", ".pre-page", "forest-page v2", ("<include>DialogInfo_Main_Group</include>", "<include>DialogInfo_Other_Group</include>")),
-        (SKIN + "Includes_DialogInfo.xml", ".pre-page", "forest-page v2", ('<include name="DialogInfo_Button_PlayBrowse">', '<include name="DialogInfo_Button_Play">')),
-        (SKIN + "Includes_Spotlight.xml", ".pre-page", "forest-page v2", ("<centertop>160</centertop>", "<centertop>150</centertop>")),
-        (SKIN + "Includes_Info.xml", ".pre-page", "forest-page v2", ("<textcolor>ff2a2a2a</textcolor>", "<textcolor>ff2b2b2b</textcolor>"))],
+        (SKIN + "DialogVideoInfo.xml", ".pre-page", "forest-page v3", ("<include>DialogInfo_Main_Group</include>", "<include>DialogInfo_Other_Group</include>")),
+        (SKIN + "Includes_DialogInfo.xml", ".pre-page", "forest-page v3", ('<include name="DialogInfo_Button_PlayBrowse">', '<include name="DialogInfo_Button_Play">')),
+        (SKIN + "Includes_Spotlight.xml", ".pre-page", "forest-page v3", ("<centertop>160</centertop>", "<centertop>150</centertop>")),
+        (SKIN + "Includes_Info.xml", ".pre-page", "forest-page v3", ("<textcolor>ff2a2a2a</textcolor>", "<textcolor>ff2b2b2b</textcolor>"))],
     "kodi-tabs-five.sh": [
         (SKIN + "Includes_Categories.xml", ".pre-tabs5", "forest-bloom-tabs5 v5", ("<movement>3</movement>", "<movement>2</movement>")),
         (SKIN + "Includes_Hubs.xml", ".pre-tabs5", "forest-bloom-tabs5 v5", ("Skin.String(Hubs.MenuStyle,Text)", "Skin.String(Hubs.MenuStyle,Words)"))],
@@ -1400,6 +1400,19 @@ class UpstreamPatches(PatchCases, Base):
         self.assertEqual(info.count("Player.HasVideo + Control.HasFocus(300)"), 1)
         self.ok(box.run("kodi-polish.sh"))
         self.assertEqual(read(), before)
+
+    def test_the_song_stays_on_its_screen(self):
+        """Kodi takes cover and name away after some seconds: with no visualisation behind them, as on a new Kodi, the screen was black. They stay, and nothing burns in"""
+        rel = SKIN + "Custom_1151_OSD_MusicInfoOverlay.xml"; box = self.box(); self.ok(box.run("kodi-polish.sh")); t = box.text(rel); root = ET.fromstring(t.encode())
+        shown = lambda rule, **on: eval(re.sub(r"[\w.]+(?:\([\w().]+\))?", lambda m: str(on.get(re.split(r"[.(]", m[0])[0] + "_" + re.split(r"[.(]", m[0])[1], False)), rule).replace("[", "(").replace("]", ")").replace("+", " and ").replace("|", " or ").replace("!", " not "))
+        rule = root.findall("visible")[0].text
+        for on, there in ((dict(Player_ShowInfo=True), True), (dict(Player_HasAudio=True), True), (dict(Player_HasAudio=True, Visualisation_Enabled=True), False), (dict(Window_IsActive=True), True), ({}, False)):
+            self.assertEqual(bool(shown(rule, **on)), there, on)
+        alone = "Player.HasAudio + !Visualisation.Enabled + !Window.IsVisible(DialogSeekBar.xml) + "; moves = [a for a in root.iter("animation") if (a.get("condition") or "").startswith(alone)]
+        self.assertEqual([(a.get("effect"), a.get("end")) for a in moves], [("fade", "55"), ("slide", "28,0"), ("slide", "0,24")]); self.assertTrue(moves[0].get("condition").endswith("System.IdleTime(300)"))
+        stands = {tuple(str(m % 10) in re.findall(r"\(mm\),(\d)\)", a.get("condition")) for a in moves[1:]) for m in range(10)}; self.assertEqual(len(stands), 4)          # four places, none of them for long
+        self.ok(box.run("kodi-polish.sh")); self.assertEqual(box.text(rel), t)
+        box = self.box(); box.edit(rel, "<visible>Player.ShowInfo | ", "<visible>Player.ShowInfo |  "); said = self.ok(box.run("kodi-polish.sh")).stdout; self.assertIn("it goes black after some seconds", said)
 
     def test_the_recent_searches_stand_beside_the_keys(self):
         """One press left of the letters while nothing is typed, and only with a Fen Light that has the list."""

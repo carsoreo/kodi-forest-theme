@@ -87,6 +87,8 @@ SLOW_OK = {
     ("screensaver.forestbloom/resources/skins/default/1080i/screensaver-forestbloom.xml", "zoom", 4000),
     # leaving Browse, the info panel waits 200 ms for TMDb Helper's title (without it the old one flashed), then 150 ms
     ("kodi-polish.sh", "fade", 350), ("deck/kodi-deck-skin/deck-kodi-polish.sh", "fade", 350),
+    # against burn-in, once every minute or two: on the player's screen for music all of it moves by some px, and it gets darker
+    *((f, *what) for f in ("kodi-polish.sh", "deck/kodi-deck-skin/deck-kodi-polish.sh") for what in (("slide", 4000), ("fade", 2000))),
 }
 FOCUS_SLOW_OK = set()    # e.g. ("forest-bloom-kodi.sh", "slide", 400) if the Browse description is made to travel with its title
 

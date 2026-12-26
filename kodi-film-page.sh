@@ -14,7 +14,7 @@
 K=${KODI_DIR:-/userdata/system/.kodi}
 A=$K/addons
 S=$A/skin.arctic.fuse.2/1080i
-MARK="forest-page v2"
+MARK="forest-page v3"
 # one script at a time: the installer's steps can run beside a start of Kodi. The lock is on the open folder (descriptor 9),
 # so it ends with the script, also a killed one; a script started from this one has it already. Busy for 10 s: change nothing
 lock() {
@@ -275,10 +275,14 @@ def window(t):
 
 MONEY = lambda name: there(tmdb(name)) + " + !String.IsEqual(%s,$0)" % tmdb(name)
 def said(name, number_): return "[CR][CR][B][COLOR=dialog_fg_90]$LOCALIZE[%d][/COLOR][/B][CR]%s" % (number_, info(tmdb(name)))
-# the file's format, which the skin has on its own page only
-FILE = ('<variable name="Forest_PageFile"><value condition="!String.IsEmpty(ListItem.VideoCodec)">[CR][CR][B][COLOR=dialog_fg_90]$LOCALIZE[31207][/COLOR][/B][CR][UPPERCASE]$INFO[ListItem.VideoResolution,, · ]'
-        "$INFO[ListItem.VideoCodec]$INFO[ListItem.VideoAspect, · ,:1]$INFO[ListItem.AudioCodec, · ,]$VAR[Label_ListItem_AudioChannels, · ,][/UPPERCASE]</value></variable>")
-PANEL = FILE + "\n    " + '<variable name="Forest_PageBox">' + "".join(tag("value", "$VAR[Label_Overlay_PlotBox]" + what + "$VAR[Forest_PageFile]", **({"condition": on} if on else {})) for on, what in (
+# the file's format, which the skin has on its own page only. Every part of the skin's text but tagline and plot begins with two empty lines, to stand apart from the
+# one before it. Without those two the panel would open on them: then the format is the first, and the rest stands apart from that
+FORMAT = ("[B][COLOR=dialog_fg_90]$LOCALIZE[31207][/COLOR][/B][CR][UPPERCASE]$INFO[ListItem.VideoResolution,, · ]"
+          "$INFO[ListItem.VideoCodec]$INFO[ListItem.VideoAspect, · ,:1]$INFO[ListItem.AudioCodec, · ,]$VAR[Label_ListItem_AudioChannels, · ,][/UPPERCASE]")
+BEGINS = any_of(there(tmdb(n)) for n in ("Tagline", "base_plot", "Plot", "biography"))
+FILE = "\n    ".join('<variable name="%s">%s</variable>' % (name, tag("value", before + FORMAT, condition=there("ListItem.VideoCodec") + " + " + on))
+                     for name, on, before in (("Forest_PageFirst", "!" + BEGINS, ""), ("Forest_PageFile", BEGINS, "[CR][CR]")))
+PANEL = FILE + "\n    " + '<variable name="Forest_PageBox">' + "".join(tag("value", "$VAR[Forest_PageFirst]$VAR[Label_Overlay_PlotBox]" + what + "$VAR[Forest_PageFile]", **({"condition": on} if on else {})) for on, what in (
     (MONEY("Budget") + " + " + MONEY("Revenue"), said("Budget", 31265) + said("Revenue", 31264)), (MONEY("Budget"), said("Budget", 31265)), (MONEY("Revenue"), said("Revenue", 31264)), ("", ""))) + "</variable>"
 # an episode's plot has its name over it
 PLOT = ('<variable name="Forest_PagePlot"><value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Title,[B],[/B]]$VAR[Label_Plot,[CR],]</value>'

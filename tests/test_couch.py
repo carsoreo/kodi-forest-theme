@@ -1,7 +1,7 @@
 """Small faults seen from across the room (couch() in kodi-polish.sh, the grounds in kodi-player-theme.sh), on a throw-away
 Kodi tree. The files below hold only the skin's own lines that the patch looks for."""
 import apart        # first: the settings of this machine stay out of it
-import re, unittest
+import json, re, unittest
 import xml.etree.ElementTree as E
 from pathlib import Path
 
@@ -67,6 +67,52 @@ class Couch(Box):
     def test_the_search_page_does_not_explain_itself(self):
         words = E.fromstring(self.done()("Includes_Labels.xml").encode()).find("variable[@name='Label_Search_NoResults']")
         self.assertEqual([v.text for v in words], [None])
+
+    def test_the_last_tile_of_a_long_row_has_no_logo(self):
+        """the skin puts one there that opens all of the row, with Kodi's logo on it. The arrow is whole in every tile, so it has one size in all of them"""
+        tile = '<includes><control type="image">\n<texture background="true" diffuse="$PARAM[diffuse]">fallback/more-items-wide.png</texture>\n<aspectratio scalediffuse="false">scale</aspectratio>\n</control></includes>'
+        (self.tmp / "theme/info").mkdir(parents=True); (self.tmp / "theme/info/more.png").write_bytes(b"x"); self.write(self.HERE, {"1080i/Includes_Objects.xml": tile})
+        tile = E.fromstring(self.done()("Includes_Objects.xml").encode()).find("control"); self.assertEqual([c.text.rpartition("/theme")[2] for c in tile], ["/info/more.png", "keep"]); self.assertTrue((ROOT / "info-graphics/out/more.png").is_file())
+        self.write(self.HERE, {"1080i/Includes_Objects.xml": "<includes/>"}); self.assertIn("the tile at the end of a row not found (skin changed)", self.run_script("kodi-polish.sh"))
+
+    def test_up_opens_nothing_on_a_tab_without_a_genre_menu(self):
+        """it was a menu with only Back. The skin's builder counts the entries of the tab's menu; Up asks for a tab that says there are none"""
+        up = "[Skin.String(Home.LeftMenu.Action,Menu) | String.IsEmpty(Skin.String(Home.LeftMenu.Action))] + !Control.HasFocus(308) + !Control.HasFocus(309) + Window.IsVisible(Home)"
+        hubs = '<includes><onup condition="%s">SetProperty(Path,x,1163)</onup><onup condition="%s">ActivateWindow(1163)</onup><onup condition="[Skin.String(Home.LeftMenu.Action,Options)]">ActivateWindow(1170)</onup></includes>' % (up, up)
+        items = """<contents>
+    <value name="includes_part">
+        <items menu="{item}">
+            <item>
+                <value name="parts_additional">
+                    <template>
+                        <![CDATA[
+                        <property name="widget_style">{item_widget_style}</property>
+                        ]]>
+                    </template>
+                    <datafile>generator/data/setup/category_sublabel.xml</datafile>
+                </value>
+            </item>
+        </items>
+    </value>
+</contents>"""
+        built = '{\n    "folder": "1080i",\n    "buildv": "2.12.19",\n    "skinid": "skin.arctic.fuse.2"\n}'
+        tabs, build = "shortcuts/generator/data/base/category_items.xml", "shortcuts/skinvariables-generator.json"
+        self.write(self.HERE, {"1080i/Includes_Hubs.xml": hubs, tabs: items, build: built}); self.assertNotIn("genre menu", self.run_script("kodi-polish.sh"))
+        read = lambda n: (self.kodi / self.HERE / n).read_text(encoding="utf-8"); once = self.tree(self.HERE); self.run_script("kodi-polish.sh"); self.assertEqual(self.tree(self.HERE), once)
+        ways = {o.text: o.get("condition") for o in E.fromstring(read("1080i/Includes_Hubs.xml").encode()).findall("onup")}
+        for does in ("SetProperty(Path,x,1163)", "ActivateWindow(1163)"): self.assertEqual(ways[does], up + " + String.IsEmpty(Container(300).ListItem.Property(forest_no_up))")
+        self.assertEqual(ways["ActivateWindow(1170)"], "[Skin.String(Home.LeftMenu.Action,Options)]")
+        tab = E.fromstring(read(tabs).encode()).find("value/items/item/value"); self.assertIn('<property name="forest_no_up">{nothing_up}</property>', tab.findtext("template"))
+        entries, says = tab.find("value[@name='up_entries']/items"), tab.find("rules[@name='nothing_up']/rule")
+        self.assertEqual(entries.get("menu"), "{item_menu}-customnode-{item_guid}")                                      # where the genre menu's own entries come from (category_custom.xml)
+        self.assertEqual([entries.findtext("item/" + n) for n in ("template", "condition")], ["1", "{item_disabled}!=True"])
+        self.assertEqual([c.text for c in says], ["{up_entries}==", "True"]); self.assertLess(list(tab).index(tab.find("value")), list(tab).index(tab.find("rules")))
+        # the skin builds its menus anew when this file is another, once, and again after an update of the skin
+        self.assertEqual(json.loads(read(build)), dict(json.loads(built), buildv="2.12.19-forest1")); self.assertEqual(read(build + ".pre-episodes"), built)
+        self.write(self.HERE, {tabs: items, build: built.replace("19", "20")}); self.run_script("kodi-polish.sh"); self.assertEqual(json.loads(read(build))["buildv"], "2.12.20-forest1"); self.assertIn("2.12.20", read(build + ".pre-episodes"))
+        self.assertIn("forest_no_up", read(tabs))
+        self.write(self.HERE, {tabs: "<contents/>", build: built, "1080i/Includes_Hubs.xml": "<includes/>"}); said = self.run_script("kodi-polish.sh")          # the skin changed: a message, the menus as they were
+        self.assertIn("the tabs' own words not found (skin changed)", said); self.assertIn("what Up on a tab does not found (skin changed)", said); self.assertEqual(read(build), built)
 
     def test_an_empty_list_has_a_tile_a_name_and_a_word(self):
         read = self.done(); images = E.fromstring(read("script-skinvariables-images-includes.xml").encode())

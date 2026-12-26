@@ -51,7 +51,7 @@ While music plays, on the player's screen:
 - **Tabs** across the top, all visible at once. **Down** goes into the rows of a tab; the line at the bottom names them, and an arrow
   says that more follow. A clock at the bottom right is there with **Clock** in
   Settings > Skin > Interface on; it takes the place of the Options icon, and **B** still opens Options
-- **Up** on a tab opens its genre menu, if you have set one up in the skin
+- **Up** on a tab opens its genre menu, if you have set one up in the skin. A tab without one stays as it is
 - With a title in focus the top of the screen shows its logo, year, age rating, length, up to three lines of plot and its rating. The
   picture on the right is that title's artwork
 - On a poster, a ring shows how far you got and a tick means watched. A show that you have started has a bar at the foot

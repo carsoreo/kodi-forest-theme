@@ -4,6 +4,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-26
+
+### Fixed
+
+- The panel that Up opens on the page of a film does not begin with two empty lines, where nothing but the file's format is known.
+- Up on a tab of Home without a genre menu does nothing. It opened a menu that held only "Back". The skin builds its menus anew once for that, at the first start after the update.
+- The player's screen for music keeps the cover and the song's name. Where Kodi has no visualisation chosen, as on a new Kodi, it went black after some seconds, on an album from the box's own
+  library too. So that nothing burns in, both move a little every minute or two, and are darker after five minutes without a press. With a visualisation they go, as before.
+- The tile at the end of a long row on Home, **More...**, has an arrow in place of Kodi's logo.
+
 ## [1.9.2] - 2026-12-26
 
 ### Changed

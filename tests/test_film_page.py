@@ -10,7 +10,7 @@ sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "fenlight")]
 import test_tv_scripts, windows
 from test_tv_scripts import BASH, SKIN, UPSTREAM, Box
 
-SCRIPT, MARK = "kodi-film-page.sh", "<!-- forest-page v2 -->"
+SCRIPT, MARK = "kodi-film-page.sh", "<!-- forest-page v3 -->"
 PERSON = "String.IsEqual(ListItem.Property(tmdb_type),person)"
 FILES = ("DialogVideoInfo.xml", "Includes_DialogInfo.xml", "Includes_Spotlight.xml", "Includes_Info.xml")
 
@@ -79,6 +79,19 @@ class Page(unittest.TestCase):
         file = re.search(r'<variable name="Forest_PageFile">.*?</variable>', self.now["Includes_DialogInfo.xml"])[0]
         for word in ("VideoResolution", "VideoCodec", "VideoAspect", "AudioCodec"): self.assertIn("$INFO[ListItem." + word, file)
 
+    def test_the_panel_does_not_begin_with_empty_lines(self):
+        """every part of the skin's text but tagline and plot has two of them before it: without those two the file's format is the first, and has none"""
+        text = self.now["Includes_DialogInfo.xml"]; value = lambda name: re.search(r'<variable name="%s"><value condition="([^"]*)">(.*?)</value></variable>' % name, text).groups()
+        def shown(name, known):
+            on = re.sub(r"(!?)String\.IsEmpty\((.*?\)?)\)(?= |\]|$)", lambda m: str(any(m[2].endswith(k) for k in known) == bool(m[1])), value(name)[0])
+            return eval(on.replace("[", "(").replace("]", ")").replace("+", " and ").replace("|", " or ").replace("!", " not "))
+        for known in ("Tagline)", "base_plot)", ".Plot)", "biography)"):
+            self.assertEqual([shown(n, (known, "VideoCodec")) for n in ("Forest_PageFirst", "Forest_PageFile")], [False, True], known)
+        for known, first in ((("VideoCodec",), True), (("VideoCodec", "Director.1.Name)"), True), ((), False)):
+            self.assertEqual([shown(n, known) for n in ("Forest_PageFirst", "Forest_PageFile")], [first, False], known)
+        self.assertFalse(value("Forest_PageFirst")[1].startswith("[CR]")); self.assertEqual("[CR][CR]" + value("Forest_PageFirst")[1], value("Forest_PageFile")[1])
+        self.assertEqual(text.count("$VAR[Forest_PageFirst]$VAR[Label_Overlay_PlotBox]"), 4)
+
     def test_nothing_is_white_on_a_disc_but_the_focus(self):
         for page in (self.film, self.person):
             for c in page.iter("control"):
@@ -137,7 +150,7 @@ class Page(unittest.TestCase):
         box = Box(self.LAYER); self.addCleanup(box.close)
         for name in (SCRIPT, "kodi-polish.sh", "kodi-text-motion.sh"): self.assertEqual(box.run(name).returncode, 0)
         same = lambda: {n: sorted(re.sub(r"\s*<!-- forest-[^>]*-->", "", box.text(SKIN + n)).split()) for n in FILES}; before = same()
-        for name in FILES: box.edit(SKIN + name, "forest-page v2", "forest-page v0")
+        for name in FILES: box.edit(SKIN + name, "forest-page v3", "forest-page v0")
         self.assertEqual(box.run(SCRIPT).returncode, 0)
         for name in FILES: self.assertIn(MARK, box.text(SKIN + name))
         self.assertEqual([n for n, t in same().items() if t != before[n]], [])

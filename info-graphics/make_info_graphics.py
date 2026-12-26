@@ -1,5 +1,5 @@
 """Graphics for the Fen Light info screen (Forest bloom theme): rating rings, watch-progress bars, age-rating badge;
-the numbers on the posters of Home's Top 10 This Week, the strip on those of Finish the Series, and the bar on a show's.
+the numbers on the posters of Home's Top 10 This Week, the strip on those of Finish the Series, the bar on a show's; and the tile at the end of a row.
 Kodi has no circular progress control, so each 5% step is its own image; the skin picks one by name.
 Run: python make_info_graphics.py -> out/ (copied to /userdata/system/kodi-theme/info/ on the box)."""
 from pathlib import Path
@@ -85,6 +85,17 @@ def season(pct, width=108, height=6):
     return im.resize((width * 2, height * 2), Image.LANCZOS)
 
 
+def more(size=320):
+    """the tile at the end of a row that opens all of it: an arrow, in the middle of nothing (the tile has the ground). As big and as heavy as the icons of tiles without a
+    picture are, and a step quieter than they"""
+    s = size * SS; n = s / 238; im = Image.new("L", (s, s)); d = ImageDraw.Draw(im); at = lambda x, y: ((x + 69) * n, (y + 69) * n)
+    wide = 9 * n
+    for line in ((at(8, 50), at(90, 50)), (at(58, 18), at(90, 50)), (at(58, 82), at(90, 50))):
+        d.line(line, fill=179, width=round(wide))
+        for x, y in line: d.ellipse((x - wide / 2, y - wide / 2, x + wide / 2, y + wide / 2), fill=179)
+    out = Image.new("RGBA", (size, size), "white"); out.putalpha(im.resize((size, size), Image.LANCZOS)); return out
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     for p in range(0, 101, 5):
@@ -94,4 +105,5 @@ if __name__ == "__main__":
     for p in range(1, 100): season(p).save(OUT / f"season_{p}.png", optimize=True)
     series().save(OUT / "series.png", optimize=True)
     badge().save(OUT / "badge.png", optimize=True)
+    more().save(OUT / "more.png", optimize=True)
     print("made", len(list(OUT.glob("*.png"))), "images in", OUT)

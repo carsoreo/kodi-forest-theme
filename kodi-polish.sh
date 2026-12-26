@@ -651,6 +651,24 @@ def music(t):
     return t
 COVER = (("<width>280</width>", "<width>400</width>"), ("<height>280</height>", "<height>400</height>"), ("0,0,280,280", "0,0,400,400"), ("0,-400,480,480", "0,-280,480,480"),
          ("<left>340</left>", "<left>460</left>"), ('="-340"', '="-460"'), ('="340"', '="460"'))
+# Kodi takes cover and name off that screen after some seconds, for the visualisation behind them. Where none is chosen, as on a new Kodi, that left a black
+# screen, which looks like a TV without a signal: then they stay. So that nothing burns in, all of it moves by some px every minute or two, for four seconds, so that Kodi has nothing
+# to draw in between, and after five minutes without a press it is darker
+INFO_SHOWN = "<visible>Player.ShowInfo | Window.IsActive(musicosd)</visible>"
+SONG_AT, SONG_END, ALONE = "<!-- forest-bloom-polish: song stays -->", "<!-- /forest-bloom-polish: song stays -->", "Player.HasAudio + !Visualisation.Enabled"
+SONG_COVER, SONG_ALL = "<width>400</width>\n                <height>400</height>", "<include>Animation_OSD_MusicArtwork_Slide</include>"
+SONG_SHOWN = SONG_AT + INFO_SHOWN.replace("</visible>", " | [%s]</visible>" % ALONE) + SONG_END
+minute = lambda digits: " | ".join("String.EndsWith(System.Time(mm),%d)" % d for d in digits)
+SONG_REST = ALONE + " + !Window.IsVisible(DialogSeekBar.xml)"
+SONG_MOVES = SONG_AT + "".join('<animation effect="slide" start="0" end="%s" time="4000" tween="sine" easing="inout" condition="%s + [%s]">Conditional</animation>' % (to, SONG_REST, minute(when))
+                               for to, when in (("28,0", (1, 2, 5, 6, 9)), ("0,24", (2, 3, 6, 7)))) + SONG_END
+SONG_DARK = SONG_AT + '<animation effect="fade" start="100" end="55" time="2000" condition="%s + System.IdleTime(300)">Conditional</animation>' % SONG_REST + SONG_END
+def song_goes(t):          # this version's or another's
+    return re.sub(re.escape(SONG_AT) + "(<visible>)?.*?" + re.escape(SONG_END), lambda m: INFO_SHOWN if m[1] else "", t, flags=re.S)
+def song_stays(t):
+    t = song_goes(t)
+    if any(t.count(p) != 1 for p in (INFO_SHOWN, SONG_COVER, SONG_ALL)): print("kodi-polish: the music screen's cover and name not found (skin changed), it goes black after some seconds"); return t
+    return t.replace(INFO_SHOWN, SONG_SHOWN).replace(SONG_COVER, SONG_COVER + SONG_DARK).replace(SONG_ALL, SONG_MOVES + SONG_ALL)
 # changes that would say nothing when the skin has moved their place: {file: (what is in it afterwards, what it is, what shows without it)}
 AFTER = {"Includes_Search.xml": ("forest-bloom-polish: search keys", "the search keys", "they stay small"),
          "Includes_Layouts.xml": ("forest-bloom-polish: show name", "the episode cards' text", "they do not name their show"),
@@ -759,6 +777,24 @@ SEASON_ROW_V1 = '<param name="list_w">1000</param><param name="five">true</param
 # That line stays beside the tabs script's own, so a second start changes nothing: Kodi keeps the first of two, and
 # both say off. For "six" the arrows are written again on every run, for the rules as they stand then
 BAR_ASK = '<param name="more">true</param>'
+# Up on a tab opens its genre menu. For a tab without one that was a panel with nothing in it but "Back". The skin builds the tabs from its menu files, so
+# there it is known: a tab without an entry gets a word that says so, and Up asks for it. A tab that says nothing opens it, as before: so do all of
+# them until the skin has built its menus anew. It does that by itself when its own file for it (MENU_FILE) is another
+MENU_ITEMS, MENU_FILE, BUILD = "shortcuts/generator/data/base/category_items.xml", "shortcuts/skinvariables-generator.json", re.compile(r'("buildv"\s*:\s*"[^"]*?)(-forest\d+)?(")')
+NO_UP_AT = ('<property name="widget_style">', "<datafile>generator/data/setup/category_sublabel.xml</datafile>")
+NO_UP = ('<property name="forest_no_up">{nothing_up}</property>',
+         '<value name="up_entries"><items menu="{item_menu}-customnode-{item_guid}"><item><template>1</template><condition>{item_disabled}!=True</condition></item></items></value>'
+         '<rules name="nothing_up"><rule><condition>{up_entries}==</condition><value>True</value></rule></rules>')
+UP_AT = ('<onup condition="[Skin.String(Home.LeftMenu.Action,Menu) | String.IsEmpty(Skin.String(Home.LeftMenu.Action))] + !Control.HasFocus(308) + !Control.HasFocus(309)'
+         ' + Window.IsVisible(Home)')
+UP_ASKS = UP_AT + " + String.IsEmpty(Container(300).ListItem.Property(forest_no_up))"
+def no_up(rel, t):
+    if rel == MENU_ITEMS:
+        if NO_UP[0] not in t and all(t.count(a) == 1 for a in NO_UP_AT): t = t.replace(NO_UP_AT[0], NO_UP[0] + NO_UP_AT[0]).replace(NO_UP_AT[1], NO_UP_AT[1] + NO_UP[1])
+        gone(t, NO_UP[0], "the tabs' own words", 'Up on a tab without a genre menu opens one with "Back"')
+    elif rel.endswith("/Includes_Hubs.xml"):
+        t = t.replace(UP_AT + '">', UP_ASKS + '">'); gone(t, UP_ASKS + '">ActivateWindow(1163)', "what Up on a tab does", 'without a genre menu it opens one with "Back"')
+    return t
 HOME_NAMES = re.compile(r'(<include name="Hub_Submenu_List">(?:(?!<include name=).)*?<param name="slide_id">3002</param>)(?!<param name="more">)', re.S)
 # the ring round the tile in focus in the accent is 3.3:1 on the page and 2.7:1 on a panel, hard to find from across the room: a
 # lighter green, 6.2:1 and 5.0:1. Only with the accent it goes with, so another focus colour keeps its ring; fills keep the accent.
@@ -1066,6 +1102,12 @@ def empty_tiles(t):
             return m.group(1) + '    <value condition="%s.IsParentFolder">%s/empty/%s.png</value>\n    ' % (item.group(1), theme, picture) + m.group(2) if item else m.group(0)
         t = re.sub(r'(<variable name="Image_%s(?:_C\w+)?"[^>]*>(?:(?!</variable>).)*?)(</variable>)' % kind, add, t, flags=re.S)
     return t
+# the tile at the end of a row with more in it than it shows, "More...", has Kodi's logo in colours on it. Here: an arrow, like the icons of the other tiles without a picture,
+# whole and as large in a poster's tile as in a square one
+MORE_TILE = re.compile(r'(<texture background="true" diffuse="\$PARAM\[diffuse\]">)fallback/more-items-wide\.png(</texture>\s*<aspectratio scalediffuse="false">)scale(</aspectratio>)')
+def more_tile(rel, t):
+    if not rel.endswith("/Includes_Objects.xml") or not os.path.exists(theme + "/info/more.png"): return t
+    t = MORE_TILE.sub(lambda m: m[1] + theme + "/info/more.png" + m[2] + "keep" + m[3], t); gone(t, "/info/more.png", "the tile at the end of a row", "it has Kodi's logo"); return t
 VIEW_FULL = re.compile(r'(<include name="View_Row_Info">\s*)(<control type="group">\s*<visible>!Integer\.IsEqual\(Container\.NumItems,0\)</visible>)')
 # Only where the list is one row at the foot: a wall of posters or a list down the page has its first entry where these words stand
 NO_LINES = "Integer.IsEqual(Container.NumItems,0) + ListItem.IsParentFolder + !Container.IsUpdating + [Control.IsVisible(51) | Control.IsVisible(52) | Control.IsVisible(53)]"
@@ -1235,7 +1277,7 @@ for rel in ("1080i/Includes_Font.xml", "1080i/Includes_Labels.xml", "1080i/Inclu
             "1080i/DialogNotification.xml", "1080i/DialogVolumeBar.xml", "1080i/Custom_1143_OSD_NextOverlay.xml",
             "1080i/Custom_1148_OSD_VideoStreams.xml", "1080i/Custom_1153_OSD_VideoInfoOverlayTop.xml", "shortcuts/generator/data/setup/widgets_row.xml",
             "1080i/Includes_Expressions.xml", "1080i/Includes_Keyboard.xml", "1080i/Includes_DialogConfirm.xml", "1080i/Includes_Dimensions.xml",
-            "1080i/script-skinvariables-images-includes.xml", "shortcuts/skinvariables-images.xml"):
+            "1080i/script-skinvariables-images-includes.xml", "shortcuts/skinvariables-images.xml", MENU_ITEMS):
     p = skin + "/" + rel
     try: s = open(p, encoding="utf-8", newline="").read()
     except OSError: continue
@@ -1592,7 +1634,8 @@ for rel in ("1080i/Includes_Font.xml", "1080i/Includes_Labels.xml", "1080i/Inclu
                       % TITLE_MENU, 1)
     t = music_page(rel, t)
     if rel.endswith("Includes_Lists.xml") and "forest-bloom-polish: first row noted" not in t: t = first_row(t)
-    t = motion(rel, decided(rel, couch(rel, t)))
+    t = motion(rel, decided(rel, couch(rel, more_tile(rel, no_up(rel, t)))))
+    if rel.endswith("Custom_1151_OSD_MusicInfoOverlay.xml"): t = song_stays(t)
     for done, what, then in INFO_AFTER if rel.endswith("/Includes_Info.xml") else [AFTER[p] for p in [rel.split("/")[-1]] if p in AFTER]: gone(t, done, what, then)
     if t == s: continue
     # the saved copy is the skin's own file: taken when this step first changes a file (or a skin update put a new one
@@ -1604,5 +1647,15 @@ for rel in ("1080i/Includes_Font.xml", "1080i/Includes_Labels.xml", "1080i/Inclu
         print("kodi-polish: %s left as it was (not valid after the change)" % rel); continue
     if not ours or not os.path.exists(p + ".pre-episodes"): keep(p, p + ".pre-episodes")
     save(p, t, "")
+# the skin builds its menus anew at the next start: its file for that is another once the tabs say more
+try: s, tabs = (open(skin + "/" + rel, encoding="utf-8", newline="").read() for rel in (MENU_FILE, MENU_ITEMS))
+except OSError: s = tabs = ""
+t = BUILD.sub(r"\g<1>-forest1\g<3>", s, count=1) if NO_UP[0] in tabs else s
+if t != s:
+    try: json.loads(t)
+    except ValueError: print("kodi-polish: %s left as it was (not valid)" % MENU_FILE)
+    else:
+        if "-forest" not in s: keep(skin + "/" + MENU_FILE, skin + "/" + MENU_FILE + ".pre-episodes")
+        save(skin + "/" + MENU_FILE, t, "")
 PY
 exit 0

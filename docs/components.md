@@ -219,7 +219,7 @@ The box draws windows without a compositor, so the cover cannot be see-through: 
 | Folder | Contents |
 |---|---|
 | `browse-art/` | Browse tiles, made by `make_art.py` |
-| `info-graphics/` | Rating rings, progress bars, the age-rating badge, the Top 10 numbers and what else is on the posters, made by `make_info_graphics.py` |
+| `info-graphics/` | Rating rings, progress bars, the age-rating badge, the Top 10 numbers and what else is on the posters, the arrow at the end of a row, made by `make_info_graphics.py` |
 | `empty-art/` | Empty-row tiles |
 | `night/recolor_art.py` | Recolours these graphics for Forest night |
 | `fonts/` | ForestInter: the skin's Inter font with a narrower digit 1, made by `make_fonts.py` |
