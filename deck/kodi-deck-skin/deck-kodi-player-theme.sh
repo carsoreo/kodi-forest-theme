@@ -4,6 +4,7 @@
 #  2. A solid strip behind the player controls and info panel, so subtitles do not show through the text.
 #     Paused, the bar moves up out of the subtitles' way.
 #  3. Kodi's slider stays out of sight while an add-on moves the subtitles with it.
+#  4. The lists of sound and subtitles open on the line that is on.
 # Runs at every start of Kodi, so all re-apply after a skin update.
 # Undo: delete this script and restore the *.pre-player files next to the originals.
 [ "$1 $2" = "gameStart kodi" ] || [ "$1" = "manual" ] || exit 0          # not before a game: that would start later for nothing
@@ -99,4 +100,35 @@ if [ -f "$V" ] && grep -qF "<controls>" "$V" && ! grep -qF "forest-bloom-player 
   python3 -c "import sys, xml.etree.ElementTree as E; E.parse(sys.argv[1])" "$V" || { whole "$V.pre-player" "$V"; echo "kodi-player-theme: slider patch failed, original restored"; }
 fi
 
+# 4. Up from the sound or subtitle button goes to the line that is on; the skin goes to the last one, or where one was before.
+#    The list itself says which it is (iscurrent). A film can bring dozens of subtitles: the first 60 are looked at
+#    (only with the original saved, by 1)
+if [ -f "$O.pre-player" ] && ! grep -qF "forest-bloom-player lists v1" "$O" && parses "$O"; then
+  python3 - "$O" <<'EOF' || echo "kodi-player-theme: the lists of sound and subtitles open where the skin opens them"
+import re, sys, xml.etree.ElementTree as E
+path = sys.argv[1]
+def save(path, text, newline=None):      # whole or not at all: a power cut or a kill must not leave Kodi half a file
+    import os, shutil
+    with open(path + ".new", "w", encoding="utf-8", newline=newline) as f: f.write(text); f.flush(); os.fsync(f.fileno())
+    if os.path.exists(path): shutil.copymode(path, path + ".new")
+    os.replace(path + ".new", path)
+with open(path, encoding="utf-8", newline="") as f: text = f.read()
+row = '        <value condition="!String.IsEmpty(Container(%s).ListItemAbsolute(%d).Property(iscurrent))">SetFocus(%s,%d,absolute)</value>\n'
+new = "".join('    <variable name="Action_OSD_Stream_%s">\n%s        <value>SetFocus(%s)</value>\n    </variable>\n' % (i, "".join(row % (i, n, i, n) for n in range(60)), i)
+              for i in ("6206", "6207"))
+start = text.index("<includes>") + len("<includes>")
+text = text[:start] + "\n    <!-- forest-bloom-player lists v1 -->\n" + new + text[start:]
+E.fromstring(text.encode("utf-8"))
+save(path, text, "")
+EOF
+fi
+for L in 1146_OSD_AudioStreams:6206 1147_OSD_SubtitleStreams:6207; do      # after the above: they point at it
+  V=$A/skin.arctic.fuse.2/1080i/Custom_${L%:*}.xml; UP="<param name=\"onup\">SetFocus(${L#*:})</param>"
+  [ -f "$V" ] && grep -qF "forest-bloom-player lists v1" "$O" && ! grep -qF "forest-bloom-player lists v1" "$V" || continue
+  parses "$(own "$V" "forest-bloom-player lists")" || continue
+  grep -qF "$UP" "$(own "$V" "forest-bloom-player lists")" || { echo "kodi-player-theme: $V has another way up (skin changed), its list opens where the skin opens it"; continue; }
+  if grep -qF "forest-bloom-player lists" "$V"; then whole "$V.pre-player" "$V"; else whole "$V" "$V.pre-player"; fi
+  sed -i "s#$UP#<param name=\"onup\">\$VAR[Action_OSD_Stream_${L#*:}]</param><!-- forest-bloom-player lists v1 -->#" "$V"
+  python3 -c "import sys, xml.etree.ElementTree as E; E.parse(sys.argv[1])" "$V" || { whole "$V.pre-player" "$V"; echo "kodi-player-theme: $V patch failed, original restored"; }
+done
 exit 0

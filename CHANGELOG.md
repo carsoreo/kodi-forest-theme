@@ -2,6 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The version is in `VERSION`.
 
+## [1.9.5] - 2026-12-27
+
+### Fixed
+
+- Player: the lists of sound and subtitles open on the line that is on. They opened on the last one.
+
 ## [1.9.4] - 2026-12-27
 
 ### Fixed

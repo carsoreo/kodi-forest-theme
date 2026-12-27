@@ -214,7 +214,7 @@ class Reported(Case):
                 with self.subTest(mark=mark, file=p.name):
                     was = p.read_bytes(); p.write_bytes(was.replace(mark.encode(), b"gone"))
                     self.assertNotIn(mark, on_device.marks_found(kodi, marks)); p.write_bytes(was)
-        self.assertEqual(several, 6)
+        self.assertEqual(several, 7)
 
     def test_the_mobile_devices_tabs_too(self):
         box = self.box(); mark = "deck-tabs6 v1"

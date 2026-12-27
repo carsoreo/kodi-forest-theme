@@ -161,6 +161,27 @@ class Clarity(Base):
                 self.ok(box.run("kodi-player-theme.sh"))
                 self.assertEqual([box.text(SKIN + n) for n in ("DialogSeekBar.xml", "Custom_1152_OSD_VideoInfoOverlay.xml")], files)
 
+    def test_the_lists_of_sound_and_subtitles_open_on_the_line_that_is_on(self):
+        lists = (("Custom_1146_OSD_AudioStreams.xml", "6206"), ("Custom_1147_OSD_SubtitleStreams.xml", "6207"))
+        for kind, box in self.boxes():
+            with self.subTest(files=kind):
+                self.ok(box.run("kodi-player-theme.sh"))
+                names = [SKIN + n for n, i in lists] + [SKIN + "Includes_OSD.xml"]; once = [box.text(n) for n in names]
+                osd = ET.fromstring(once[2].encode())
+                for (n, i), text in zip(lists, once):
+                    ET.fromstring(text.encode()); self.assertIn('<param name="onup">$VAR[Action_OSD_Stream_%s]</param>' % i, text)
+                    self.assertNotIn('<param name="onup">SetFocus', text)
+                    values = osd.findall("variable[@name='Action_OSD_Stream_%s']/value" % i)
+                    self.assertEqual((values[2].get("condition"), values[2].text),
+                                     ("!String.IsEmpty(Container(%s).ListItemAbsolute(2).Property(iscurrent))" % i, "SetFocus(%s,2,absolute)" % i))
+                    self.assertEqual((values[-1].get("condition"), values[-1].text), (None, "SetFocus(%s)" % i))       # nothing is on: as the skin has it
+                self.ok(box.run("kodi-player-theme.sh")); self.assertEqual([box.text(n) for n in names], once)
+        box = self.box(); o = SKIN + "Includes_OSD.xml"; box.file(o + ".pre-player").unlink(missing_ok=True); own = box.text(o)          # no original to go back to: not touched
+        if "lists v1" not in own and "$VAR[ColorGradient]" not in own: self.ok(box.run("kodi-player-theme.sh")); self.assertNotIn("lists v1", box.text(o)); self.assertIn("SetFocus(6207)", box.text(names[1]))
+        box = self.box(); name = SKIN + lists[1][0]                             # a skin that changed: said, the file left as it is
+        box.edit(name, "SetFocus(6207)", "SetFocus(6299)"); own = box.text(name)
+        self.assertIn("its list opens where the skin opens it", box.run("kodi-player-theme.sh").stdout); self.assertEqual(box.text(name), own)
+
     def test_a_titles_menu_has_no_banner_and_room_for_nine(self):
         texts = [t for (t,) in self.polished("Includes_DialogContextMenu.xml")]
         for t in texts:

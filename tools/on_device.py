@@ -97,6 +97,7 @@ def started(name=KODI):
 IN_EACH = {"forest-bloom-tabs5 ": ("Includes_Categories.xml", "Includes_Hubs.xml"),
            "forest-bloom-games ": ("Includes_Hubs.xml", "Includes_Expressions.xml", "Custom_1163_Dialog_CustomMenu.xml"),
            "osd-back ": ("DialogSeekBar.xml", "Custom_1152_OSD_VideoInfoOverlay.xml"),
+           "forest-bloom-player lists ": ("Includes_OSD.xml", "Custom_1146_OSD_AudioStreams.xml", "Custom_1147_OSD_SubtitleStreams.xml"),
            "forest-bloom-polish: let go": ("MyVideoNav.xml", "MyMusicNav.xml"),
            "forest-bloom-polish: short menu": ("Includes_DialogContextMenu.xml", "DialogContextMenu.xml"),
            "forest-page ": ("DialogVideoInfo.xml", "Includes_DialogInfo.xml", "Includes_Spotlight.xml", "Includes_Info.xml"),

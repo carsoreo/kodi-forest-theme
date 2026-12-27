@@ -44,6 +44,8 @@ PATCHES = {
         (SKIN + "Includes_OSD.xml", ".pre-player", 'colordiffuse="fffaed8f"', ("$VAR[ColorGradient]", "$VAR[ColorOther]")),
         (SKIN + "DialogSeekBar.xml", ".pre-player", "forest-bloom-player osd-back v12", ("<controls>", "<controls >")),
         (SKIN + "Custom_1152_OSD_VideoInfoOverlay.xml", ".pre-player", "forest-bloom-player osd-back v12", ("<controls>", "<controls >")),
+        (SKIN + "Custom_1146_OSD_AudioStreams.xml", ".pre-player", "forest-bloom-player lists v1", ("SetFocus(6206)", "SetFocus(6299)")),
+        (SKIN + "Custom_1147_OSD_SubtitleStreams.xml", ".pre-player", "forest-bloom-player lists v1", ("SetFocus(6207)", "SetFocus(6299)")),
         (SKIN + "DialogSlider.xml", ".pre-player", "forest-bloom-player slider v1", ("<controls>", "<controls >"))],
     "kodi-polish.sh": [
         (SKIN + "Includes_Layouts.xml", ".pre-polish", "forest-bloom-polish v4", ("$VAR[Image_MediaList_Thumb]", "$VAR[Image_Other_Thumb]")),
