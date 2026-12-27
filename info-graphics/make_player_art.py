@@ -25,3 +25,7 @@ def ground(name, top, full, right=None):
 
 ground("osd-text.png", 0, 340, (1120, 1920))
 ground("osd-rows.png", 40, 370)
+
+# over the end of a plot that is cut (kodi-polish.sh, kodi-film-page.sh): white from nothing to 92 %, coloured by the skin. Fen Light's look has the same (fenlight/make_art.py)
+line = Image.new("L", (364, 1)); line.putdata([round(255 * .92 * ease((x + .5) / 364)) for x in range(364)])
+im = Image.new("RGBA", (364, 4), (255, 255, 255, 0)); im.putalpha(line.resize(im.size)); im.save(Path(__file__).resolve().parents[1] / "player-art/plot-fade.png", optimize=True)

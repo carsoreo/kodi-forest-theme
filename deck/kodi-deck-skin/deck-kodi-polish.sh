@@ -98,7 +98,7 @@ L=$A/skin.arctic.fuse.2/language/resource.language.en_gb/strings.po
 #    has room for under a title logo (the full plot is on the info screen).
 #    Three lines measure 117 on the TV and 118 on the Steam Deck, and the tops of a fourth begin about 7 under them.
 PLOT_H=120
-# the tag on a line of its own is the box's: the dots after a cut plot (step 4, PLOT_MORE) use the font too, inside a line
+# the tag on a line of its own is the box's: another line of ours may use the font too
 I=$A/skin.arctic.fuse.2/1080i/Includes_Info.xml
 if [ -f "$I" ] && ! grep -qF "forest-bloom-polish: still plot v6" "$I" && grep -c '^[[:space:]]*<font>font_main_plot</font>' "$I" | grep -qx 1 && parses "$I"; then
   grep -qF "forest-bloom-polish" "$I" || whole "$I" "$I.pre-polish"   # not from a file an older version of this patch is in
@@ -683,19 +683,20 @@ AFTER = {"Includes_Search.xml": ("forest-bloom-polish: search keys", "the search
 INFO_AFTER = (("forest-bloom-polish: logo gap", "Home's facts line", "it touches the logo"), ("<width>-26</width>", "the facts line's first dot", "it leads the line"),
               ('<param name="plotheight">120</param>', "Home's plot height", "half lines show at its edge"))
 # a plot longer than Home's three lines stops mid-sentence. The box knows it has a second page (it gets an id to be asked),
-# so a "\u2026" stands at the end of its third line. Kodi cannot put it right after the last word: a text box has no
-# ellipsis and a label of several lines has none either. In a group no higher than 0, so
-# the list it stands in keeps its heights. Only where a caller asks for it (plotmore): the third line is the last one on
+# so the end of its third line fades into the page. Kodi cannot put a "\u2026" right after the last word (a text box has no
+# ellipsis, a label of several lines has none either), and one at the edge stood far away from it. The fade comes after the box, so it is
+# drawn over it, in a group no higher than 0: the list it stands in keeps its heights. The third line begins 42 above the box's end. Only where a caller asks for it (plotmore): the third line is the last one on
 # Home and on the list pages, the player's and a person's boxes are higher. A page holds several copies of the box, and
 # Kodi answers for the first control with an id, shown or not: each caller that asks names its own box (plotid)
 LIST_PLOT = '<param name="details">![Control.IsVisible(553) | Control.IsVisible(554) | Control.IsVisible(557) | Control.IsVisible(558)]</param>'
 COMBINED_PLOT = '<param name="visible">Integer.IsEqual(Window.Property(TMDBHelper.WidgetContainer),$PARAM[id]3)</param>'
 PLOT_BOX = re.compile(r'<control type="textbox">(\s*<top>17</top>\s*<left>\$PARAM\[left\]</left>)')
 PLOT_OLD = re.compile(r'<control type="group"><!-- forest-bloom-polish: plot more.*?</control></control>(?:<include>\$PARAM\[details_include\]</include>)?</control>')
-PLOT_MORE = ('<control type="group"><!-- forest-bloom-polish: plot more v4 --><height>0</height><left>$PARAM[left]</left>'
+PLOT_FADE = theme + "/player/plot-fade.png"
+PLOT_MORE = ('<control type="group"><!-- forest-bloom-polish: plot more v5 --><height>0</height><left>$PARAM[left]</left>'
              '<visible>$PARAM[plotmore] + Container($PARAM[plotid]).HasNext</visible><visible>$PARAM[visible]</visible><visible>$PARAM[details]</visible>'
-             '<control type="group"><left>$PARAM[plotwidth]</left><control type="label"><top>95</top><width>60</width><height>39</height><aligny>top</aligny>'
-             '<label>\u2026</label><textcolor>$PARAM[colordiffuse]_70</textcolor><font>font_main_plot</font></control></control>'
+             '<control type="group"><left>$PARAM[plotwidth]</left><control type="image"><left>-360</left><top>-42</top><width>364</width><height>45</height>'
+             '<texture colordiffuse="main_bg_100">' + PLOT_FADE + '</texture></control></control>'
              '<include>$PARAM[details_include]</include></control>')
 # Up on a tab: the genre menu draws its own copy of the tab's name over the dimmed screen. Kodi sizes that copy a frame
 # late, so for one frame the name stands 20 to the right of its pill (further off on the later tabs). The copy fades in
@@ -1434,14 +1435,14 @@ for rel in ("1080i/Includes_Font.xml", "1080i/Includes_Labels.xml", "1080i/Inclu
                       + '\n                                <control type="label">\n                                    <font>font_main_bold</font>', 1)
         gone(t, LETTER_DISC + '\n                                <control type="label">\n                                    <font>font_main_bold</font>\n                                    <label>$INFO[ListItem.Label]</label>\n                                    <include>Color_SelectedText</include>',
              "the A to Z bar's focus", "its letter in focus has only a thin line under it")
-    # a cut plot on the list pages gets its dots too (PLOT_MORE): the row views' box, and the one of each list in the combined view
+    # a cut plot on the list pages fades too (PLOT_MORE): the row views' box, and the one of each list in the combined view
     if rel.endswith("Includes_Views.xml") and '<param name="plotid">3991</param>' not in t:
         t = t.replace(LIST_PLOT, LIST_PLOT + '<param name="plotmore">true</param><param name="plotid">3991</param>', 1)
-        if '<param name="plotid">3991</param>' not in t: print("kodi-polish: the list pages' plot box not found (skin changed), a cut plot ends without its dots there")
+        if '<param name="plotid">3991</param>' not in t: print("kodi-polish: the list pages' plot box not found (skin changed), a cut plot ends without its fade there")
     if rel.endswith("Includes_Views_Combined.xml") and "<param name=\"plotid\">399$PARAM[id]</param>" not in t:
         t = t.replace(COMBINED_PLOT, COMBINED_PLOT + '<param name="plotmore">true</param><param name="plotid">399$PARAM[id]</param>', 1)
         if "<param name=\"plotid\">399$PARAM[id]</param>" not in t:
-            print("kodi-polish: the combined view's plot box not found (skin changed), a cut plot ends without its dots there")
+            print("kodi-polish: the combined view's plot box not found (skin changed), a cut plot ends without its fade there")
     # a show's seasons along the foot of the page: the row of pills is 800 px wide, room for four, so a fifth season is
     # out of sight with nothing to say it is there. Five, as on Home's tabs (the row is five fixed places, not a width)
     if rel.endswith("Includes_Views_Combined.xml") and SEASON_ROW_W not in t:
@@ -1551,17 +1552,18 @@ for rel in ("1080i/Includes_Font.xml", "1080i/Includes_Labels.xml", "1080i/Inclu
     if rel.endswith("Includes_Layouts.xml") and plain_label2: t = t.replace("$INFO[ListItem.Label2]", "$VAR[Label_Plain_Label2]")
     t = home_tiles(rel, t)
     if rel.endswith("Includes_Layouts.xml") and "forest-bloom-polish: square ring" not in t: t = square_ring(t)
-    if rel.endswith("Includes_Info.xml") and "forest-bloom-polish: plot more v4" not in t:
+    if rel.endswith("Includes_Info.xml") and "forest-bloom-polish: plot more v5" not in t and any(os.path.exists(theme + d + "/player/plot-fade.png") for d in ("", "/pre-night-art")):      # new pictures wait there for kodi-night.sh, which runs later
         t = (PLOT_OLD.sub("", t).replace('<control type="textbox" id="3990">', '<control type="textbox">')
              .replace('<control type="textbox" id="$PARAM[plotid]">', '<control type="textbox">'))      # an earlier version of it
         box = PLOT_BOX.search(t)
         if box:
-            t = t[:box.start()] + PLOT_MORE + '<control type="textbox" id="$PARAM[plotid]">' + box.group(1) + t[box.end():]
+            end = t.index("</control>", box.end()) + len("</control>")
+            t = t[:box.start()] + '<control type="textbox" id="$PARAM[plotid]">' + box.group(1) + t[box.end():end] + PLOT_MORE + t[end:]
             t = re.sub(r'(<param name="adapative">false</param>)(?!<param name="plotmore">)', r'\1<param name="plotmore">false</param>', t)
             t = re.sub(r'(<param name="adapative">\$PARAM\[adapative\]</param>)(?!<param name="plotmore">)', r'\1<param name="plotmore">$PARAM[plotmore]</param>', t)
             t = re.sub(r'(<param name="plotmore">false</param>)(?!<param name="plotid">)', r'\1<param name="plotid">3990</param>', t)
             t = re.sub(r'(<param name="plotmore">\$PARAM\[plotmore\]</param>)(?!<param name="plotid">)', r'\1<param name="plotid">$PARAM[plotid]</param>', t)
-        else: print("kodi-polish: the plot box not found (skin changed), a cut plot ends without its dots")
+        else: print("kodi-polish: the plot box not found (skin changed), a cut plot ends without its fade")
     # Home's title logo is cropped to its letters and sits right on the facts line under it: a little air between them
     if rel.endswith("Includes_Info.xml") and "forest-bloom-polish: logo gap" not in t:
         t = t.replace("<!-- InfoLine -->",

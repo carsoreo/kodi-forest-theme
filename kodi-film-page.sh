@@ -5,7 +5,7 @@
 #  1. DialogVideoInfo.xml: the upper half of the page, and Kodi's own cast where TMDb has none. Left out is what says nothing to a viewer:
 #     codecs, awards, budget and tagline are in the panel that Up opens, with the whole plot.
 #  2. Includes_DialogInfo.xml, Includes_Spotlight.xml: the two buttons of Home's spotlight start where the text over them starts, the one without the
-#     focus has a quiet icon, and a plot that is cut there ends in an ellipsis. That panel names the budget.
+#     focus has a quiet icon, and a plot that is cut there fades at its end. That panel names the budget.
 #  3. Includes_Info.xml: the small plates in a line of facts (4K, 5.1) are dim instead of white.
 # Somebody who has chosen another layout for this page in the skin (Flip, or Flix) keeps it, and so does a music video.
 # Runs at every start of Kodi, so all re-apply after a skin update.
@@ -13,8 +13,9 @@
 [ "$1 $2" = "gameStart kodi" ] || [ "$1" = "manual" ] || exit 0          # not before a game: that would start later for nothing
 K=${KODI_DIR:-/userdata/system/.kodi}
 A=$K/addons
+T=${KODI_THEME:-/userdata/system/kodi-theme}; [ -d "$T" ] || T=$K/kodi-theme
 S=$A/skin.arctic.fuse.2/1080i
-MARK="forest-page v3"
+MARK="forest-page v4"
 # one script at a time: the installer's steps can run beside a start of Kodi. The lock is on the open folder (descriptor 9),
 # so it ends with the script, also a killed one; a script started from this one has it already. Busy for 10 s: change nothing
 lock() {
@@ -27,10 +28,10 @@ lock() {
 [ -d "$S" ] || exit 0
 lock "$A" || exit 1
 PY=$(command -v python3 || command -v python)
-"$PY" - "$S" "$MARK" <<'PY'
+"$PY" - "$S" "$MARK" "$T/player/plot-fade.png" <<'PY'
 import os, re, shutil, sys, xml.etree.ElementTree as E
 from xml.sax.saxutils import escape
-skin, mark = sys.argv[1:3]; note = "<!-- %s -->" % mark
+skin, mark, FADE = sys.argv[1:4]; note = "<!-- %s -->" % mark
 
 def save(path, text):      # whole or not at all: a power cut or a kill must not leave Kodi half a file
     with open(path + ".new", "w", encoding="utf-8", newline="") as f: f.write(text); f.flush(); os.fsync(f.fileno())
@@ -118,12 +119,12 @@ def name(logo=True):
            for a, also in (("clearlogo", ""), ("tvshow.clearlogo", none("ListItem.Art(clearlogo)")))]
     return out + picture("$VAR[Image_CropLogo]", None, when(LOGOS, CUT), **place, **keep_) + "".join(raw)
 
-# ---- the plot: as high as its text up to so many lines, then an ellipsis: a box that the text runs out of has a next page
+# ---- the plot: as high as its text up to so many lines, whose end then fades into the page: a box that the text runs out of has a next page
 def plot(label, lines, number_):
     # with large text the lines stand a little closer than they are high
     closer = tag("animation", "Conditional", effect="slide", end="0,-8", time=0, condition="Skin.HasSetting(Forest.Large)")
-    more = control("group", when("Container(%d).HasNext" % number_), closer, words("\u2026", "font_main_plot", SOFT, **dict(box(1140, LINE * (lines - 1), 32, LINE), aligny="top")), height=0)
-    return more + control("textbox", '<height max="%d">auto</height>' % (LINE * lines + 4), id=number_, left=20, width=1120, font="font_main_plot", textcolor=SOFT, label=label, aligny="top", autoscroll="false")
+    more = control("group", when("Container(%d).HasNext" % number_), closer, picture(FADE, "main_bg_100", **box(780, -LINE - 4, 364, LINE + 6)), height=0)      # after the box, so over it
+    return control("textbox", '<height max="%d">auto</height>' % (LINE * lines + 4), id=number_, left=20, width=1120, font="font_main_plot", textcolor=SOFT, label=label, aligny="top", autoscroll="false") + more
 
 # ---- the ratings, those that are chosen in the skin's settings, and how far it is watched
 def chosen(name_): return any_of(["Skin.String(CustomRating.%s.Item0%d,%s)" % (kind, n, name_) for kind in ("Movies", "TVShows") for n in range(1, 7)])          # in the skin's settings
@@ -298,7 +299,7 @@ def parts(t):
     return swap(t[:i] + quiet + t[j:], "<includes>", "<includes>\n    " + PLOT + "\n    " + PANEL) if quiet else None
 def spotlight(t):
     new, found = re.subn(r"(<centertop>160</centertop>\s*<left>)20(</left>)", r"\g<1>40\g<2>", t, count=1)
-    # a plot that is cut ends in an ellipsis there too, as under a row (kodi-polish.sh draws it for a box that asks)
+    # a plot that is cut fades at its end there too, as under a row (kodi-polish.sh draws it for a box that asks)
     new, plots = re.subn(r'(<param name="plotlabel">\$VAR\[Label_Plot_C301\]</param>)', r'\g<1><param name="plotmore">true</param><param name="plotid">3994</param>', new, count=1)
     return new if found and plots else None
 PLATE = ('<texturefocus colordiffuse="$PARAM[colordiffuse]" border="4">flags/blank.png</texturefocus>', '<texturenofocus colordiffuse="$PARAM[colordiffuse]" border="4">flags/blank.png</texturenofocus>',

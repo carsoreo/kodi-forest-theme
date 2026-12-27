@@ -174,7 +174,7 @@ Close Kodi before you run any script: Kodi overwrites its settings files when it
 
 | From this repository | To the theme folder |
 |---|---|
-| `Forest bloom.xml`, `art-card-mask.png`, `shade.png`, `confirm_stop.py`, `night/accent.py`, `tools/forest_settings.py`, `tools/forest_start.py`, `tools/forest_restart.py`, `joystick.xml` (with the path in it changed on the Deck) | top level |
+| `Forest bloom.xml`, `art-card-mask.png`, `art-cover-mask.png`, `shade.png`, `confirm_stop.py`, `night/accent.py`, `tools/forest_settings.py`, `tools/forest_start.py`, `tools/forest_restart.py`, `joystick.xml` (with the path in it changed on the Deck) | top level |
 | Deck only: `deck/kodi-deck-skin/kodi-night.sh`, `deck/kodi-deck-skin/deck-kodi-polish.sh`, `kodi-text-motion.sh`, `tmdbh-small-fixes.sh`, `kodi_home_rows.py`, `browse-art/browse_menu.py`: the settings page runs them from here | top level |
 | TV only: `night/kodi-night.sh`, `home_menu.py`, `genre_folders.py`, `kodi_home_rows.py`, `browse-art/browse_menu.py`, `tools/kodi_notices.py`, `tools/health_weekly.py`, `tools/health_check.py`, `tools/on_device.py`, `tools/kodi_crash.py` | top level |
 | `stop-prompt/`, `fonts/` | same name |

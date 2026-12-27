@@ -2,7 +2,18 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The version is in `VERSION`.
 
-## [Unreleased]
+## [1.9.4] - 2026-12-27
+
+### Fixed
+
+- A plot that is longer than its place fades out at the end of its last line. A "…" stood at the right edge instead, away from the last word. On Home, the list pages, the title page and in Fen Light's
+  look.
+- Music tab: the big picture shows the whole cover, as a square. It showed the middle strip of it, wide as a film's, often without the heads.
+- Browse: the tiles are plain, like the Music tab's. They had a light behind each drawing and a shade across.
+
+### Changed
+
+- **Screensaver:** the name or the month of the photo is small and faint now, far down in the corner.
 
 ## [1.9.3] - 2026-12-26
 

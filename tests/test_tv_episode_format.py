@@ -66,7 +66,7 @@ class Box(unittest.TestCase):
 class SkinLabels(Box):
     SKIN = "addons/skin.arctic.fuse.2"
 
-    def test_a_cut_plot_gets_its_dots_once(self):
+    def test_a_cut_plot_gets_its_fade_once(self):
         """only where the caller asks (Home, the list pages): the player's and a person's boxes are higher than three lines.
         Each caller that asks names its own box: a page holds several, and Kodi answers for the first with an id"""
         box = ('<includes><include name="Info_Panel_Textbox"><param name="adapative">false</param><definition>\n<control type="textbox">\n    <top>17</top>\n'
@@ -84,11 +84,15 @@ class SkinLabels(Box):
         combined = ('<includes><include name="View_Combined_Info"><include content="Info_Panel">'
                     '<param name="visible">Integer.IsEqual(Window.Property(TMDBHelper.WidgetContainer),$PARAM[id]3)</param></include></include></includes>')
         self.write(self.SKIN, {"1080i/Includes_Info.xml": box, "1080i/Includes_Hubs.xml": hubs, "1080i/Includes_Views.xml": views, "1080i/Includes_Views_Combined.xml": combined})
-        self.run_script("kodi-polish.sh")
         path = self.kodi / self.SKIN / "1080i/Includes_Info.xml"
+        self.run_script("kodi-polish.sh"); self.assertNotIn("plot more", path.read_text(encoding="utf-8"))      # no picture of it in the theme's folder: nothing points at one
+        fade = self.tmp / "theme/player/plot-fade.png"; fade.parent.mkdir(parents=True, exist_ok=True); fade.write_bytes(b"")
+        self.run_script("kodi-polish.sh")
         text = path.read_text(encoding="utf-8")
-        self.assertEqual((1, 1, 1), (text.count('<control type="textbox" id="$PARAM[plotid]">'), text.count("forest-bloom-polish: plot more v4"),
-                                     text.count("<label>\u2026</label>")))
+        self.assertEqual((1, 1, 1), (text.count('<control type="textbox" id="$PARAM[plotid]">'), text.count("forest-bloom-polish: plot more v5"),
+                                     text.count("player/plot-fade.png</texture>")))
+        self.assertLess(text.index('id="$PARAM[plotid]"'), text.index("plot-fade.png"))      # after the box, or the text would be drawn over it
+        self.assertNotIn("\u2026", text)
         self.assertIn("<visible>$PARAM[plotmore] + Container($PARAM[plotid]).HasNext</visible>", text)
         self.assertEqual((2, 1), (text.count('<param name="plotmore">false</param><param name="plotid">3990</param>'),
                                   text.count('<param name="plotmore">$PARAM[plotmore]</param><param name="plotid">$PARAM[plotid]</param>')))
@@ -108,8 +112,16 @@ class SkinLabels(Box):
         self.assertEqual((lists, both),
                          ((self.kodi / self.SKIN / "1080i/Includes_Views.xml").read_text(encoding="utf-8"),
                           (self.kodi / self.SKIN / "1080i/Includes_Views_Combined.xml").read_text(encoding="utf-8")))
-        self.assertEqual(1, text.count("</control></control><include>$PARAM[details_include]</include></control>"))      # the dots fade with the plot
-        v3 = (text.replace("plot more v4", "plot more v3").replace('id="$PARAM[plotid]"', 'id="3990"')
+        self.assertEqual(1, text.count("</control></control><include>$PARAM[details_include]</include></control>"))      # the fade comes and goes with the plot
+        # the versions before drew a "\u2026" at the edge, ahead of the box
+        ours = re.search(r'<control type="group"><!-- forest-bloom-polish: plot more v5.*?</include></control>', text, re.S).group(0)
+        dots = ('<control type="group"><!-- forest-bloom-polish: plot more v4 --><height>0</height><left>$PARAM[left]</left><visible>$PARAM[plotmore] + Container($PARAM[plotid]).HasNext</visible>'
+                '<visible>$PARAM[visible]</visible><visible>$PARAM[details]</visible><control type="group"><left>$PARAM[plotwidth]</left><control type="label"><top>95</top><width>60</width><height>39</height>'
+                '<aligny>top</aligny><label>\u2026</label><textcolor>$PARAM[colordiffuse]_70</textcolor><font>font_main_plot</font></control></control><include>$PARAM[details_include]</include></control>')
+        v4 = text.replace(ours, "").replace('<control type="textbox" id=', dots + '<control type="textbox" id=')
+        path.write_text(v4, encoding="utf-8", newline="\n"); self.run_script("kodi-polish.sh")
+        self.assertEqual(text, path.read_text(encoding="utf-8"))
+        v3 = (v4.replace("plot more v4", "plot more v3").replace('id="$PARAM[plotid]"', 'id="3990"')
               .replace("Container($PARAM[plotid])", "Container(3990)").replace('<param name="plotid">3990</param>', "").replace('<param name="plotid">$PARAM[plotid]</param>', ""))
         path.write_text(v3, encoding="utf-8", newline="\n")
         self.run_script("kodi-polish.sh")                                                       # 1.5.11's, one id for every box

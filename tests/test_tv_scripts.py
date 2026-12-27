@@ -39,7 +39,7 @@ START = ["forest-bloom-kodi.sh", "kodi-film-page.sh", "kodi-player-theme.sh", "k
 PATCHES = {
     "forest-bloom-kodi.sh": [
         (SKIN + "Includes_Images.xml", ".orig", "/forest-bloom-flat.jpg", ('<variable name="Image_Foreground">', '<variable name="Image_Front">')),
-        (SKIN + "Includes_Background.xml", ".orig", "forest-bloom-art-card v25", ("background/combined_flixart.png", "background/other.png"))],
+        (SKIN + "Includes_Background.xml", ".orig", "forest-bloom-art-card v26", ("background/combined_flixart.png", "background/other.png"))],
     "kodi-player-theme.sh": [
         (SKIN + "Includes_OSD.xml", ".pre-player", 'colordiffuse="fffaed8f"', ("$VAR[ColorGradient]", "$VAR[ColorOther]")),
         (SKIN + "DialogSeekBar.xml", ".pre-player", "forest-bloom-player osd-back v12", ("<controls>", "<controls >")),
@@ -50,10 +50,10 @@ PATCHES = {
         (SKIN + "Includes_Widgets.xml", ".pre-polish", "/empty/landscape.png", ("fallback/no-results-", "fallback/none-")),
         (SKIN + "Includes_Info.xml", ".pre-polish", "forest-bloom-polish: still plot v6", ("<font>font_main_plot</font>", "<font>font_plot</font>"))],
     "kodi-film-page.sh": [
-        (SKIN + "DialogVideoInfo.xml", ".pre-page", "forest-page v3", ("<include>DialogInfo_Main_Group</include>", "<include>DialogInfo_Other_Group</include>")),
-        (SKIN + "Includes_DialogInfo.xml", ".pre-page", "forest-page v3", ('<include name="DialogInfo_Button_PlayBrowse">', '<include name="DialogInfo_Button_Play">')),
-        (SKIN + "Includes_Spotlight.xml", ".pre-page", "forest-page v3", ("<centertop>160</centertop>", "<centertop>150</centertop>")),
-        (SKIN + "Includes_Info.xml", ".pre-page", "forest-page v3", ("<textcolor>ff2a2a2a</textcolor>", "<textcolor>ff2b2b2b</textcolor>"))],
+        (SKIN + "DialogVideoInfo.xml", ".pre-page", "forest-page v4", ("<include>DialogInfo_Main_Group</include>", "<include>DialogInfo_Other_Group</include>")),
+        (SKIN + "Includes_DialogInfo.xml", ".pre-page", "forest-page v4", ('<include name="DialogInfo_Button_PlayBrowse">', '<include name="DialogInfo_Button_Play">')),
+        (SKIN + "Includes_Spotlight.xml", ".pre-page", "forest-page v4", ("<centertop>160</centertop>", "<centertop>150</centertop>")),
+        (SKIN + "Includes_Info.xml", ".pre-page", "forest-page v4", ("<textcolor>ff2a2a2a</textcolor>", "<textcolor>ff2b2b2b</textcolor>"))],
     "kodi-tabs-five.sh": [
         (SKIN + "Includes_Categories.xml", ".pre-tabs5", "forest-bloom-tabs5 v5", ("<movement>3</movement>", "<movement>2</movement>")),
         (SKIN + "Includes_Hubs.xml", ".pre-tabs5", "forest-bloom-tabs5 v5", ("Skin.String(Hubs.MenuStyle,Text)", "Skin.String(Hubs.MenuStyle,Words)"))],
@@ -462,10 +462,10 @@ class PatchCases:
         self.assertLess(xml.index("<!-- forest-bloom-solid-ground -->"), card)
         self.assertLess(artist, xml.index("\n    </include>", overlay))
         group = next(g for g in tree.iter("control") if g.get("type") == "group" and g.findtext("visible", "").startswith(on + " + $EXP"))
-        self.assertEqual([group.findtext(k) for k in ("left", "top", "width", "height")], ["1060", "60", "780", "439"])
+        self.assertEqual([group.findtext(k) for k in ("left", "top", "width", "height")], ["1401", "60", "439", "439"])      # square, and it ends where the other cards do: 1060 + 780
         self.assertEqual(group.findtext("visible"), on + " + $EXP[Exp_Video_IsNotPlaying] + !$EXP[Exp_InfoDialogs]")
         pictures = xml[card:artist]
-        self.assertEqual(pictures.count("/art-card-mask.png\">$INFO[Container("), 2)       # the album's picture, in the card's shape
+        self.assertEqual(pictures.count("/art-cover-mask.png\">$INFO[Container("), 2)      # the album's cover, whole, in the card's shape
         self.assertEqual(pictures.count("<fadetime>200</fadetime>"), 2)
         for row, shown in (("4601", "Control.IsVisible(4601)"), ("4602", "Control.IsVisible(4602)")):
             self.assertIn("$INFO[Container(%s).ListItem.Art(thumb)]</texture>\n                <visible>%s + ![" % (row, shown), pictures)
@@ -477,14 +477,14 @@ class PatchCases:
             self.assertIn("<visible>%s + !String.IsEqual(Container(%s).ListItem.DBType,artist) + [!String.IsEmpty(Container(%s).ListItem.Artist)"
                           " | !String.IsEmpty(Container(%s).ListItem.AlbumArtist)]</visible>" % (shown, row, row, row), xml[artist:])
         self.assertIn('<texture colordiffuse="main_fg_12">', pictures)
-        # the icon is as large as the Browse card's drawing (182 px) and in the card's middle, as that is
+        # the icon is as large as the Browse card's drawing (182 px) and in the card's middle
         icons = [c for c in group.findall("control") if c.find("texture").text.endswith(".ListItem.Icon]")]
         self.assertEqual([c.find("texture").text for c in icons], ["$INFO[Container(%s).ListItem.Icon]" % row for row in ("4601", "4602")])
         for icon, lean in zip(icons, (4, 0)):        # the skin's disc stands 1% left of its picture's middle; the person is taken as centred
             left, top, width, height = [int(icon.findtext(k)) for k in ("left", "top", "width", "height")]
             self.assertEqual((width, height, icon.findtext("aspectratio")), (436, 436, "keep"))      # the disc is 42% of the skin's picture: 183 px
             self.assertLessEqual(top + height, 439); self.assertGreaterEqual(top, 0)  # inside the card
-            self.assertAlmostEqual(1060 + left + width / 2 - lean, 1450, delta=0.5)   # the Browse card's middle: 1060 + 780 / 2
+            self.assertAlmostEqual(left + width / 2 - lean, 439 / 2, delta=0.5)       # the card's middle
             self.assertAlmostEqual(60 + top + height / 2, 279.5, delta=0.5)           # 60 + 439 / 2
         # the album's name: one line under the title, only while a row has focus (the title is TMDb Helper's otherwise)
         words = xml[artist:xml.index("\n    </include>", artist)]

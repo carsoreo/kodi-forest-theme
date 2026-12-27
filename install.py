@@ -111,7 +111,7 @@ def files(device, has, art):
     def folder(to, src):
         for p in src.rglob("*"):
             if p.is_file() and "__pycache__" not in p.parts: out[to + p.relative_to(src).as_posix()] = p.read_bytes()
-    add(theme, *(ROOT / n for n in ("Forest bloom.xml", "art-card-mask.png", "shade.png", "confirm_stop.py", "tools/kodi_settings_guard.py",
+    add(theme, *(ROOT / n for n in ("Forest bloom.xml", "art-card-mask.png", "art-cover-mask.png", "shade.png", "confirm_stop.py", "tools/kodi_settings_guard.py",
                                     "tools/forest_settings.py", "tools/forest_start.py", "tools/forest_restart.py", "night/accent.py")))
     folder(d["kodi"] + "/addons/script.forest.settings/", ROOT / "script.forest.settings"); folder(d["kodi"] + "/addons/", ROOT / "sounds")
     add(theme + "fonts/", *(ROOT / "fonts").glob("*.ttf"), ROOT / "fonts/OFL.txt")

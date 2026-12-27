@@ -10,7 +10,7 @@ sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "fenlight")]
 import test_tv_scripts, windows
 from test_tv_scripts import BASH, SKIN, UPSTREAM, Box
 
-SCRIPT, MARK = "kodi-film-page.sh", "<!-- forest-page v3 -->"
+SCRIPT, MARK = "kodi-film-page.sh", "<!-- forest-page v4 -->"
 PERSON = "String.IsEqual(ListItem.Property(tmdb_type),person)"
 FILES = ("DialogVideoInfo.xml", "Includes_DialogInfo.xml", "Includes_Spotlight.xml", "Includes_Info.xml")
 
@@ -150,7 +150,7 @@ class Page(unittest.TestCase):
         box = Box(self.LAYER); self.addCleanup(box.close)
         for name in (SCRIPT, "kodi-polish.sh", "kodi-text-motion.sh"): self.assertEqual(box.run(name).returncode, 0)
         same = lambda: {n: sorted(re.sub(r"\s*<!-- forest-[^>]*-->", "", box.text(SKIN + n)).split()) for n in FILES}; before = same()
-        for name in FILES: box.edit(SKIN + name, "forest-page v3", "forest-page v0")
+        for name in FILES: box.edit(SKIN + name, "forest-page v4", "forest-page v0")
         self.assertEqual(box.run(SCRIPT).returncode, 0)
         for name in FILES: self.assertIn(MARK, box.text(SKIN + name))
         self.assertEqual([n for n, t in same().items() if t != before[n]], [])
@@ -161,7 +161,7 @@ class Page(unittest.TestCase):
         for order in ((SCRIPT, "kodi-polish.sh", "kodi-text-motion.sh"), ("kodi-text-motion.sh", "kodi-polish.sh", SCRIPT)):
             box = Box(self.LAYER); self.addCleanup(box.close)
             for name in order: self.assertEqual(box.run(name).returncode, 0)
-            seen.append({n: re.sub(r"\s*<!-- forest-(?:page|room|bloom-polish: numbers)[^>]*-->|\s", "", box.text(SKIN + n)) for n in FILES})
+            seen.append({n: re.sub(r"\s*<!-- forest-(?:page|room|bloom-polish: numbers)[^>]*-->|\s|(?<=>)[^<>]*(?=/player/plot-fade)", "", box.text(SKIN + n)) for n in FILES})      # each box has a folder of its own
         for name in FILES: self.assertEqual(seen[0][name], seen[1][name], name)
 
 

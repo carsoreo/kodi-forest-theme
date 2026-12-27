@@ -3,18 +3,20 @@ yellow progress marks and the rating ring become the accent green. Usage: recolo
 import os, sys
 from PIL import Image
 ACCENT = (0x18, 0x75, 0x42)
-TRACK, INK, YELLOW = (42, 56, 51), (243, 241, 234), (250, 237, 143)      # the colours make_info_graphics.py draws with
+TRACK, INK, YELLOW, TILE = (42, 56, 51), (243, 241, 234), (250, 237, 143), (34, 46, 42)      # the colours make_info_graphics.py and make_art.py draw with
 NIGHT_TRACK, NIGHT_GREY = (0x23, 0x26, 0x25), (0x9A, 0x9E, 0x9C)         # panel colour, secondary grey (kodi-night.sh)
 src, out = sys.argv[1], sys.argv[2]
 def fix(path, rel):
     im = Image.open(path); mode = im.mode; im = im.convert("RGBA"); px = im.load()
     lit = INK if "info/ring_" in rel else YELLOW if "info/bar_" in rel else None
-    badge = "info/badge" in rel
+    badge = "info/badge" in rel; tile = rel.startswith("browse/")
     for y in range(im.size[1]):
         for x in range(im.size[0]):
             r, g, b, a = px[x, y]
             if a == 0: continue
-            if lit:        # two flat colours and their smoothed edges: map the mix itself, so no edge pixel keeps an old colour
+            if tile:       # a drawing on a plain panel (browse-art/make_art.py): the panel goes to this look's own, the drawing stays
+                t = min(max((r - TILE[0]) / (INK[0] - TILE[0]), 0), 1); px[x, y] = tuple(round(n + (c - n) * t) for n, c in zip(NIGHT_TRACK, INK)) + (a,)
+            elif lit:      # two flat colours and their smoothed edges: map the mix itself, so no edge pixel keeps an old colour
                 t = min(max((r - TRACK[0]) / (lit[0] - TRACK[0]), 0), 1)
                 px[x, y] = tuple(round(n + (c - n) * t) for n, c in zip(NIGHT_TRACK, ACCENT)) + (a,)
             elif badge: px[x, y] = NIGHT_GREY + (a,)                                              # sage outline

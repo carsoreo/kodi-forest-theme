@@ -95,7 +95,8 @@ def plot():
     shown = []
     for i, colour, who in ((3990, SOFT, "!" + focus(PLOT)), (3991, TEXT, focus(PLOT))):
         shown.append(control("textbox", when(on, who), id=i, **box(80, 312, 1120, LINE * LONGEST + 4), font=font, textcolor=colour, label=text, autoscroll="false"))
-        shown.append(words("…", font, colour, **box(1200, 312 + LINE * (LONGEST - 1), 32, LINE), aligny="top", also=when(on, who, "Container(%d).HasNext" % i)))
+        # cut: the last line fades at its end into what lies behind it, the page or the button's panel
+        shown.append(picture(ART + "fade.png", AREA if colour == TEXT else GROUND, **box(840, 312 + LINE * (LONGEST - 1), 364, LINE + 4), also=when(on, who, "Container(%d).HasNext" % i)))
     return "".join(unseen + [button] + behind + shown)
 
 

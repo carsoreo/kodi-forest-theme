@@ -107,7 +107,7 @@ their automatic updates for that reason. The theme comes back at the next start 
 | What you see | Do this |
 |---|---|
 | Home is empty after the start, though the library is not | Close Kodi and start it again: [why](docs/troubleshooting.md#home-stays-empty-after-starting) |
-| Kodi is gone again a second after its start (Batocera 44) | Start it again: [why](docs/troubleshooting.md#batocera-44-kodi-closes-again-while-it-starts) |
+| Kodi is gone after its start or a stop (Batocera 44) | Start it again: [why](docs/troubleshooting.md#batocera-44-kodi-closes-while-it-starts-or-when-a-video-is-stopped) |
 | Wrong colours after an update | Close and start Kodi again; if they stay, [run the installer](docs/troubleshooting.md#the-theme-is-missing-after-an-update) |
 | Text as boxes, or in another font | [Text is in the wrong font](docs/troubleshooting.md#text-is-in-the-wrong-font) |
 | Kodi in its stock blue look | Close it at once: [Kodi opens in its stock look](docs/troubleshooting.md#kodi-opens-in-its-stock-look) |

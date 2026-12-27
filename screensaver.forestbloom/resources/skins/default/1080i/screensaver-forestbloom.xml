@@ -117,16 +117,17 @@
                 <label>$INFO[Window.Property(line)]</label>
                 <visible>!String.IsEmpty(Window.Property(line))</visible>
             </control>
-            <!-- what the photo is: its title or its month, from the file name. In the clock's row, and in this group, so that it moves along -->
+            <!-- what the photo is: its title or its month, from the file name. Small and faint, far down in the corner: there for who looks for it.
+                 In this group, so that it moves along -->
             <control type="label">
                 <left>1060</left>
-                <top>72</top>
+                <top>236</top>
                 <width>700</width>
-                <height>44</height>
+                <height>26</height>
                 <align>right</align>
-                <font>font_main</font>
-                <shadowcolor>B0000000</shadowcolor>
-                <textcolor>FFD2D5D3</textcolor>
+                <font>font_hint</font>
+                <shadowcolor>00000000</shadowcolor>
+                <textcolor>80C0C3C1</textcolor>
                 <label>$INFO[Window.Property(caption)]</label>
                 <visible>String.IsEqual(Window.Property(caption_on),1)</visible>
                 <animation effect="fade" time="1200">VisibleChange</animation>

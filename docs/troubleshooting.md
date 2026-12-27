@@ -4,7 +4,7 @@
 - [Home stays empty after starting](#home-stays-empty-after-starting)
 - [Kodi does not open on the mobile device](#kodi-does-not-open-on-the-mobile-device)
 - [The theme is missing after an update](#the-theme-is-missing-after-an-update)
-- [Batocera 44: Kodi closes again while it starts](#batocera-44-kodi-closes-again-while-it-starts)
+- [Batocera 44: Kodi closes while it starts or when a video is stopped](#batocera-44-kodi-closes-while-it-starts-or-when-a-video-is-stopped)
 - [A skin file is not valid](#a-skin-file-is-not-valid)
 - [Kodi opens in its stock look](#kodi-opens-in-its-stock-look)
 - [Subtitles overlap the paused seek bar](#subtitles-overlap-the-paused-seek-bar)
@@ -69,12 +69,14 @@ If the theme still does not return, the update changed the part of the file that
 [the installer](installation.md#the-installer): it stops at that script and shows its message. The script must be updated
 for the new version. Another TMDb Helper than 6.15 does not stop it: the repairs that do not fit are left out, and it says which.
 
-## Batocera 44: Kodi closes again while it starts
+## Batocera 44: Kodi closes while it starts or when a video is stopped
 
-**Symptom:** now and then Kodi is gone after a second and the games menu is back.
+**Symptom:** now and then Kodi is gone, after a second or as Home comes back, and the games menu is there.
 
 **Cause:** [a fault in Kodi 21](safeguards.md#two-scripts-at-once) with the Python 3.14 of Batocera 44: it can crash when one add-on's script ends while another's loads, and
-a start has many of them. It happens without this theme too: once in 25 starts with Arctic Fuse 2, TMDb Helper and Fen Light alone. That is in a virtual machine. Kodi 22 has it mended, and Flathub's Kodi 21.3.
+a start has many of them. It happens without this theme too: once in 25 starts with Arctic Fuse 2, TMDb Helper and Fen Light alone. With the
+theme and its Fen Light, about one stop in eight and one start in five did. All of that is in a virtual machine. Kodi 22 has it mended, and Flathub's Kodi 21.3.
+Batocera 42 has an older Python and does not have this fault: no such crash in daily use.
 
 **Solution:** start Kodi again. The [crash recorder](safeguards.md#crash-recorder) keeps what it was doing.
 

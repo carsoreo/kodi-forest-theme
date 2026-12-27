@@ -36,7 +36,7 @@ lock "$K/addons" || exit 1
 cmp -s "$THEME/Forest bloom.xml" "$SKIN/colors/Forest bloom.xml" || whole "$THEME/Forest bloom.xml" "$SKIN/colors/Forest bloom.xml"
 
 ON='Skin.HasSetting(ForestBloom)'
-CARD='forest-bloom-art-card v25'  # bump when the card changes so older cards get replaced
+CARD='forest-bloom-art-card v26'  # bump when the card changes so older cards get replaced
 
 # start from the skin's own file: back it up if unpatched, or restore the backup if an older patch of ours is in it
 fresh() {
@@ -98,7 +98,7 @@ art = "$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]"
 def tab_slide(y):
     return "".join(f'<animation effect="slide" start="{a}" end="{b}" time="200" tween="cubic" easing="out" reversible="false" condition="{c}$EXP[Exp_HomeMenu_HasFocus]">Conditional</animation>'
                    for a, b, c in (("0", f"0,{y}", ""), (f"0,{y}", "0", "!")))
-card = f"""        <control type="image"><!-- forest-bloom-art-card v25 -->
+card = f"""        <control type="image"><!-- forest-bloom-art-card v26 -->
             <left>1060</left>
             <top>60</top>
             <width>780</width>
@@ -154,21 +154,21 @@ card += f"""        <control type="image"><!-- forest-bloom-browse-card -->
             <visible>{on_browse}</visible>
         </control>
 """
-# Music tab: the focused album's picture as the same card, and its name under the skin's title. The tab's rows are
+# Music tab: the focused album's cover, whole, as a square card as high as the others and with their right edge, and its name under the skin's title. The tab's rows are
 # Recently Added (4601) and Artists (4602), one shown at a time by the row names at the bottom. Without a picture, the
-# card has the row's own disc (or person) icon on the dark fill of the row's cards, as large as the Browse card's drawing
-# and in its place, the card's middle: the skin's disc is 42% of its picture, so a box of 436 px draws it 183 px wide
+# card has the row's own disc (or person) icon on the dark fill of the row's cards, as large as the Browse card's drawing,
+# in the card's middle: the skin's disc is 42% of its picture, so a box of 436 px draws it 183 px wide
 # (Browse's is 182). The disc stands 1% left of its picture's middle, which the albums' box makes up for with 4 px
 on_music = "Window.IsVisible(home) + String.IsEqual(Container(300).ListItem.Label,Music) + Skin.HasSetting(ForestBloom)"
-rows = (("4601", "Control.IsVisible(4601)", 176), ("4602", "Control.IsVisible(4602)", 172))
+rows = (("4601", "Control.IsVisible(4601)", 5), ("4602", "Control.IsVisible(4602)", 1))
 pictures, artists = "", ""
 for row, shown, icon_left in rows:
     item = f"Container({row}).ListItem"
     no_thumb = f"String.StartsWith({item}.Icon,Default) + [String.IsEmpty({item}.Art(thumb)) | String.IsEqual({item}.Art(thumb),{item}.Icon)]"
     pictures += f"""            <control type="image">
                 <fadetime>200</fadetime>
-                <aspectratio>scale</aspectratio>
-                <texture diffuse="{theme}/art-card-mask.png">$INFO[{item}.Art(thumb)]</texture>
+                <aspectratio scalediffuse="false">scale</aspectratio>
+                <texture diffuse="{theme}/art-cover-mask.png">$INFO[{item}.Art(thumb)]</texture>
                 <visible>{shown} + ![{no_thumb}]</visible>
             </control>
             <control type="image">
@@ -194,13 +194,13 @@ for row, shown, icon_left in rows:
             </control>
 """
 card += f"""        <control type="group"><!-- forest-bloom-music-card -->
-            <left>1060</left>
+            <left>1401</left>
             <top>60</top>
-            <width>780</width>
+            <width>439</width>
             <height>439</height>
             <visible>{on_music} + $EXP[Exp_Video_IsNotPlaying] + !$EXP[Exp_InfoDialogs]</visible>
             <control type="image">
-                <texture colordiffuse="main_fg_12">{theme}/art-card-mask.png</texture>
+                <texture colordiffuse="main_fg_12">{theme}/art-cover-mask.png</texture>
             </control>
 {pictures}        </control>
         <control type="group"><!-- forest-bloom-music-artist -->
